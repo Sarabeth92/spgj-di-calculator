@@ -1,1 +1,29 @@
 @import 'tailwindcss';
+
+@theme {
+  --color-cream: #f4efe3;
+  --color-ivory: #fcf9f1;
+  --color-sage: #d8dfcb;
+  --color-olive: #788668;
+  --color-forest: #46583d;
+  --color-sand: #e1d5c2;
+  --color-oak: #b49a7d;
+  --color-earth: #78634e;
+  --color-bark: #3d352b;
+  --color-terracotta: #a36550;
+
+  --font-sans: 'Inter', sans-serif;
+  --font-serif: 'Lora', serif;
+}
+
+@layer base {
+  body {
+    @apply bg-cream text-bark font-sans antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-serif font-semibold;
+  }
+}

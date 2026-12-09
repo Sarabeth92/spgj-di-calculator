@@ -1,4 +1,6 @@
-export const menuItems = [
+import type { MenuItem } from '../types';
+
+export const menuItems: MenuItem[] = [
   { id: 1, name: 'Pizza a la Leña Chica', price: 30, image: 'pizza_chica' },
   { id: 2, name: 'Pizza a la Leña Mediana', price: 50, image: 'pizza_mediana' },
   { id: 3, name: 'Rebanada de Pay de Limón', price: 30, image: 'pay_limon' },
