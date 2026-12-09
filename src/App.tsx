@@ -2,6 +2,7 @@ import {
   Header,
   MenuItem,
   OrderContents,
+  OrderTotals,
   TipPercentageForm,
 } from './components';
 import { menuItems } from './data/db';
@@ -28,6 +29,8 @@ function App() {
           <OrderContents order={[]} />
 
           <TipPercentageForm tip={0} />
+
+          <OrderTotals order={[]} tip={0} />
         </div>
       </main>
     </>
