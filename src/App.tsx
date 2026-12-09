@@ -9,12 +9,16 @@ import {
 import { MAX_ITEMS, MIN_ITEMS } from './constants';
 import { menuItems } from './data/db';
 import type { MenuItem as MenuItemType, OrderItem } from './types';
+import { formatCurrency } from './utils';
 
 function App() {
   const [order, setOrder] = useState<OrderItem[]>([]);
   const [tip, setTip] = useState<number>(0);
+  const [paymentMessage, setPaymentMessage] = useState<string>('');
 
   function addItem(item: MenuItemType) {
+    setPaymentMessage('');
+
     setOrder((prevOrder) => {
       const itemExists = prevOrder.find(
         (orderItem) => orderItem.id === item.id,
@@ -59,6 +63,25 @@ function App() {
   function clearOrder() {
     setOrder([]);
     setTip(0);
+    setPaymentMessage('');
+  }
+
+  function payOrder() {
+    if (order.length === 0) return;
+
+    const subtotal = order.reduce(
+      (total, item) => total + item.price * item.quantity,
+      0,
+    );
+
+    const tipAmount = subtotal * (tip / 100);
+    const total = subtotal + tipAmount;
+
+    clearOrder();
+
+    setPaymentMessage(
+      `Pago realizado correctamente. Importe abonado: ${formatCurrency(total)}.`,
+    );
   }
 
   return (
@@ -88,7 +111,20 @@ function App() {
 
           <TipPercentageForm tip={tip} onSetTip={setTip} />
 
-          <OrderTotals order={order} tip={tip} onClearOrder={clearOrder} />
+          <OrderTotals
+            order={order}
+            tip={tip}
+            onClearOrder={clearOrder}
+            onPayOrder={payOrder}
+          />
+
+          <div role="status" aria-live="polite" aria-atomic="true">
+            {paymentMessage && (
+              <p className="bg-sage text-forest rounded-lg p-4 text-sm font-semibold">
+                {paymentMessage}
+              </p>
+            )}
+          </div>
         </div>
       </main>
     </>

@@ -709,4 +709,153 @@ describe('App', () => {
 
     expect(screen.getByRole('button', { name: 'Pagar' })).toBeDisabled();
   });
+
+  it('shows an accessible payment confirmation with the paid amount', async () => {
+    const user = userEvent.setup();
+
+    render(<App />);
+
+    const pizza = screen.getByRole('button', {
+      name: /Pizza a la Leña Chica/,
+    });
+
+    await user.click(pizza);
+    await user.click(pizza);
+
+    await user.click(
+      screen.getByRole('button', {
+        name: /Rib Eye 800g/,
+      }),
+    );
+
+    await user.click(
+      screen.getByRole('button', {
+        name: /Tequila/,
+      }),
+    );
+
+    await user.click(screen.getByRole('button', { name: '20%' }));
+
+    await user.click(screen.getByRole('button', { name: 'Pagar' }));
+
+    const status = screen.getByRole('status');
+
+    expect(status).toHaveAttribute('aria-live', 'polite');
+
+    expect(status).toHaveTextContent(
+      'Pago realizado correctamente. Importe abonado: 240,00 €.',
+    );
+  });
+
+  it('clears all products after paying', async () => {
+    const user = userEvent.setup();
+
+    render(<App />);
+
+    await user.click(
+      screen.getByRole('button', {
+        name: /Rib Eye 800g/,
+      }),
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Pagar' }));
+
+    const order = screen.getByRole('region', {
+      name: 'Orden',
+    });
+
+    expect(within(order).queryAllByRole('article')).toHaveLength(0);
+
+    expect(within(order).getByText('0 productos')).toBeInTheDocument();
+
+    expect(within(order).getByText('Tu orden está vacía')).toBeInTheDocument();
+  });
+
+  it('resets the selected tip after paying', async () => {
+    const user = userEvent.setup();
+
+    render(<App />);
+
+    await user.click(
+      screen.getByRole('button', {
+        name: /Rib Eye 800g/,
+      }),
+    );
+
+    await user.click(screen.getByRole('button', { name: '50%' }));
+
+    await user.click(screen.getByRole('button', { name: 'Pagar' }));
+
+    const tipForm = screen.getByRole('group', {
+      name: 'Porcentaje de propina',
+    });
+
+    expect(
+      within(tipForm).getAllByRole('button', { pressed: false }),
+    ).toHaveLength(3);
+  });
+
+  it('resets totals and disables action buttons after paying', async () => {
+    const user = userEvent.setup();
+
+    render(<App />);
+
+    await user.click(
+      screen.getByRole('button', {
+        name: /Rib Eye 800g/,
+      }),
+    );
+
+    await user.click(screen.getByRole('button', { name: '20%' }));
+
+    await user.click(screen.getByRole('button', { name: 'Pagar' }));
+
+    const totals = screen.getByRole('region', {
+      name: 'Totales',
+    });
+
+    expect(within(totals).getAllByText('0,00 €')).toHaveLength(3);
+
+    expect(screen.getByRole('button', { name: 'Vaciar orden' })).toBeDisabled();
+
+    expect(screen.getByRole('button', { name: 'Pagar' })).toBeDisabled();
+  });
+
+  it('does not show a payment confirmation when the order is empty', async () => {
+    const user = userEvent.setup();
+
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: 'Pagar' }));
+
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+  });
+
+  it('clears the payment confirmation when starting a new order', async () => {
+    const user = userEvent.setup();
+
+    render(<App />);
+
+    const menu = screen.getByRole('region', {
+      name: 'Menú',
+    });
+
+    const pizza = within(menu).getByRole('button', {
+      name: /Pizza a la Leña Chica/,
+    });
+
+    await user.click(pizza);
+
+    await user.click(screen.getByRole('button', { name: 'Pagar' }));
+
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Pago realizado correctamente. Importe abonado: 30,00 €.',
+    );
+
+    await user.click(pizza);
+
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+
+    expect(screen.getByText('1 producto')).toBeInTheDocument();
+  });
 });

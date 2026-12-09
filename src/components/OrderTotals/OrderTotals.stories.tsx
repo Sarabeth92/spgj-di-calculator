@@ -33,6 +33,7 @@ const meta = preview.meta({
   tags: ['autodocs'],
   args: {
     onClearOrder: fn(),
+    onPayOrder: fn(),
   },
   decorators: [
     (Story) => (
