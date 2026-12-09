@@ -6,12 +6,31 @@ import {
   OrderTotals,
   TipPercentageForm,
 } from './components';
+import { MAX_ITEMS } from './constants';
 import { menuItems } from './data/db';
-import type { OrderItem } from './types';
+import type { MenuItem as MenuItemType, OrderItem } from './types';
 
 function App() {
-  const [order] = useState<OrderItem[]>([]);
+  const [order, setOrder] = useState<OrderItem[]>([]);
   const [tip] = useState<number>(0);
+
+  function addItem(item: MenuItemType) {
+    setOrder((prevOrder) => {
+      const itemExists = prevOrder.find(
+        (orderItem) => orderItem.id === item.id,
+      );
+
+      if (itemExists) {
+        return prevOrder.map((orderItem) =>
+          orderItem.id === item.id && orderItem.quantity < MAX_ITEMS
+            ? { ...orderItem, quantity: orderItem.quantity + 1 }
+            : orderItem,
+        );
+      }
+
+      return [...prevOrder, { ...item, quantity: 1 }];
+    });
+  }
 
   return (
     <>
@@ -25,7 +44,7 @@ function App() {
 
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
             {menuItems.map((item) => (
-              <MenuItem key={item.id} item={item} />
+              <MenuItem key={item.id} item={item} onAddItem={addItem} />
             ))}
           </div>
         </section>

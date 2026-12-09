@@ -3,12 +3,14 @@ import { formatCurrency } from '../../utils';
 
 type MenuItemProps = {
   item: MenuItemType;
+  onAddItem: (item: MenuItemType) => void;
 };
 
-export function MenuItem({ item }: MenuItemProps) {
+export function MenuItem({ item, onAddItem }: MenuItemProps) {
   return (
     <button
       type="button"
+      onClick={() => onAddItem(item)}
       className="border-sand bg-ivory hover:border-forest focus-visible:outline-forest flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-xl border text-left shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2"
     >
       <img

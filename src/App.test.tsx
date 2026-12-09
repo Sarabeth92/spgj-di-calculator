@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import App from './App';
 
@@ -37,5 +38,162 @@ describe('App', () => {
         name: 'Porcentaje de propina',
       }),
     ).toBeInTheDocument();
+  });
+
+  it('adds a product to the order', async () => {
+    const user = userEvent.setup();
+
+    render(<App />);
+
+    await user.click(
+      screen.getByRole('button', {
+        name: /Pizza a la Leña Chica/,
+      }),
+    );
+
+    const order = screen.getByRole('region', {
+      name: 'Orden',
+    });
+
+    expect(
+      within(order).getByText('Pizza a la Leña Chica'),
+    ).toBeInTheDocument();
+
+    expect(
+      within(order).queryByText('Tu orden está vacía'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('increases the quantity without duplicating the product', async () => {
+    const user = userEvent.setup();
+
+    render(<App />);
+
+    const product = screen.getByRole('button', {
+      name: /Pizza a la Leña Chica/,
+    });
+
+    await user.click(product);
+    await user.click(product);
+
+    const order = screen.getByRole('region', {
+      name: 'Orden',
+    });
+
+    expect(within(order).getAllByRole('article')).toHaveLength(1);
+    expect(within(order).getByText('2 productos')).toBeInTheDocument();
+  });
+
+  it('adds different products to separate order lines', async () => {
+    const user = userEvent.setup();
+
+    render(<App />);
+
+    await user.click(
+      screen.getByRole('button', {
+        name: /Pizza a la Leña Chica/,
+      }),
+    );
+
+    await user.click(
+      screen.getByRole('button', {
+        name: /Rib Eye 800g/,
+      }),
+    );
+
+    const order = screen.getByRole('region', {
+      name: 'Orden',
+    });
+
+    expect(within(order).getAllByRole('article')).toHaveLength(2);
+    expect(
+      within(order).getByText('Pizza a la Leña Chica'),
+    ).toBeInTheDocument();
+    expect(within(order).getByText('Rib Eye 800g')).toBeInTheDocument();
+  });
+
+  it('does not exceed the maximum quantity of ten units', async () => {
+    const user = userEvent.setup();
+
+    render(<App />);
+
+    const product = screen.getByRole('button', {
+      name: /Pizza a la Leña Chica/,
+    });
+
+    for (let i = 0; i < 12; i++) {
+      await user.click(product);
+    }
+
+    const order = screen.getByRole('region', {
+      name: 'Orden',
+    });
+
+    expect(within(order).getByText('10 productos')).toBeInTheDocument();
+    expect(within(order).getAllByRole('article')).toHaveLength(1);
+  });
+
+  it('counts total units instead of order lines', async () => {
+    const user = userEvent.setup();
+
+    render(<App />);
+
+    const pizza = screen.getByRole('button', {
+      name: /Pizza a la Leña Chica/,
+    });
+
+    await user.click(pizza);
+    await user.click(pizza);
+
+    await user.click(
+      screen.getByRole('button', {
+        name: /Rib Eye 800g/,
+      }),
+    );
+
+    await user.click(
+      screen.getByRole('button', {
+        name: /Tequila/,
+      }),
+    );
+
+    const order = screen.getByRole('region', {
+      name: 'Orden',
+    });
+
+    expect(within(order).getAllByRole('article')).toHaveLength(3);
+    expect(within(order).getByText('4 productos')).toBeInTheDocument();
+  });
+
+  it('updates the subtotal and total when products are added', async () => {
+    const user = userEvent.setup();
+
+    render(<App />);
+
+    const pizza = screen.getByRole('button', {
+      name: /Pizza a la Leña Chica/,
+    });
+
+    await user.click(pizza);
+    await user.click(pizza);
+
+    await user.click(
+      screen.getByRole('button', {
+        name: /Rib Eye 800g/,
+      }),
+    );
+
+    await user.click(
+      screen.getByRole('button', {
+        name: /Tequila/,
+      }),
+    );
+
+    const totals = screen.getByRole('region', {
+      name: 'Totales',
+    });
+
+    expect(within(totals).getAllByText('200,00 €')).toHaveLength(2);
+    expect(within(totals).getByText('0,00 €')).toBeInTheDocument();
   });
 });
