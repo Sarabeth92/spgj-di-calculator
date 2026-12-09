@@ -4,9 +4,16 @@ import { formatCurrency } from '../../utils';
 type OrderTotalsProps = {
   order: OrderItem[];
   tip: number;
+  onClearOrder: () => void;
+  onPayOrder: () => void;
 };
 
-export function OrderTotals({ order, tip }: OrderTotalsProps) {
+export function OrderTotals({
+  order,
+  tip,
+  onClearOrder,
+  onPayOrder,
+}: OrderTotalsProps) {
   const subtotal = order.reduce(
     (total, item) => total + item.price * item.quantity,
     0,
@@ -46,6 +53,7 @@ export function OrderTotals({ order, tip }: OrderTotalsProps) {
         <button
           type="button"
           disabled={isEmpty}
+          onClick={onClearOrder}
           className="bg-sand text-bark hover:bg-oak focus-visible:outline-forest cursor-pointer rounded-lg px-4 py-3 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
         >
           Vaciar orden
@@ -54,6 +62,7 @@ export function OrderTotals({ order, tip }: OrderTotalsProps) {
         <button
           type="button"
           disabled={isEmpty}
+          onClick={onPayOrder}
           className="bg-forest text-ivory hover:bg-bark focus-visible:outline-forest cursor-pointer rounded-lg px-4 py-3 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
         >
           Pagar

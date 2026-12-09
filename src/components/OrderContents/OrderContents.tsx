@@ -4,9 +4,17 @@ import { OrderItem } from '../OrderItem';
 
 type OrderContentsProps = {
   order: OrderItemType[];
+  onIncreaseQuantity: (id: number) => void;
+  onDecreaseQuantity: (id: number) => void;
+  onRemoveItem: (id: number) => void;
 };
 
-export function OrderContents({ order }: OrderContentsProps) {
+export function OrderContents({
+  order,
+  onIncreaseQuantity,
+  onDecreaseQuantity,
+  onRemoveItem,
+}: OrderContentsProps) {
   const totalItems = order.reduce((total, item) => total + item.quantity, 0);
 
   return (
@@ -37,7 +45,13 @@ export function OrderContents({ order }: OrderContentsProps) {
       ) : (
         <div className="flex flex-col gap-3">
           {order.map((item) => (
-            <OrderItem key={item.id} item={item} />
+            <OrderItem
+              key={item.id}
+              item={item}
+              onIncreaseQuantity={onIncreaseQuantity}
+              onDecreaseQuantity={onDecreaseQuantity}
+              onRemoveItem={onRemoveItem}
+            />
           ))}
         </div>
       )}

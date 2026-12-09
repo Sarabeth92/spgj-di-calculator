@@ -1,3 +1,4 @@
+import { fn } from 'storybook/test';
 import preview from '../../../.storybook/preview';
 import { MenuItem } from './MenuItem';
 
@@ -5,6 +6,9 @@ const meta = preview.meta({
   title: 'Components/MenuItem',
   component: MenuItem,
   tags: ['autodocs'],
+  args: {
+    onAddItem: fn(),
+  },
   decorators: [
     (Story) => (
       <div className="w-56">

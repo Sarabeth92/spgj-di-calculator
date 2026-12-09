@@ -1,3 +1,4 @@
+import { fn } from 'storybook/test';
 import preview from '../../../.storybook/preview';
 import { OrderContents } from './OrderContents';
 
@@ -5,6 +6,11 @@ const meta = preview.meta({
   title: 'Components/OrderContents',
   component: OrderContents,
   tags: ['autodocs'],
+  args: {
+    onIncreaseQuantity: fn(),
+    onDecreaseQuantity: fn(),
+    onRemoveItem: fn(),
+  },
   decorators: [
     (Story) => (
       <div className="border-sand bg-ivory w-full max-w-md rounded-xl border p-4">

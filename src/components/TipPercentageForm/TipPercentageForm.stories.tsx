@@ -1,3 +1,4 @@
+import { fn } from 'storybook/test';
 import preview from '../../../.storybook/preview';
 import { TipPercentageForm } from './TipPercentageForm';
 
@@ -5,6 +6,9 @@ const meta = preview.meta({
   title: 'Components/TipPercentageForm',
   component: TipPercentageForm,
   tags: ['autodocs'],
+  args: {
+    onSetTip: fn(),
+  },
   decorators: [
     (Story) => (
       <div className="border-sand bg-ivory w-full max-w-md rounded-xl border p-4">
