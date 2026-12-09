@@ -6,7 +6,7 @@ import {
   OrderTotals,
   TipPercentageForm,
 } from './components';
-import { MAX_ITEMS } from './constants';
+import { MAX_ITEMS, MIN_ITEMS } from './constants';
 import { menuItems } from './data/db';
 import type { MenuItem as MenuItemType, OrderItem } from './types';
 
@@ -32,6 +32,26 @@ function App() {
     });
   }
 
+  function increaseQuantity(id: number) {
+    setOrder((prevOrder) =>
+      prevOrder.map((item) =>
+        item.id === id && item.quantity < MAX_ITEMS
+          ? { ...item, quantity: item.quantity + 1 }
+          : item,
+      ),
+    );
+  }
+
+  function decreaseQuantity(id: number) {
+    setOrder((prevOrder) =>
+      prevOrder.map((item) =>
+        item.id === id && item.quantity > MIN_ITEMS
+          ? { ...item, quantity: item.quantity - 1 }
+          : item,
+      ),
+    );
+  }
+
   return (
     <>
       <Header />
@@ -50,7 +70,11 @@ function App() {
         </section>
 
         <div className="border-sand bg-ivory flex min-w-0 flex-col gap-5 rounded-xl border p-4 shadow-sm lg:col-span-2">
-          <OrderContents order={order} />
+          <OrderContents
+            order={order}
+            onIncreaseQuantity={increaseQuantity}
+            onDecreaseQuantity={decreaseQuantity}
+          />
 
           <TipPercentageForm tip={tip} />
 

@@ -196,4 +196,146 @@ describe('App', () => {
     expect(within(totals).getAllByText('200,00 €')).toHaveLength(2);
     expect(within(totals).getByText('0,00 €')).toBeInTheDocument();
   });
+
+  it('increases the quantity using the increase button', async () => {
+    const user = userEvent.setup();
+
+    render(<App />);
+
+    await user.click(
+      screen.getByRole('button', {
+        name: /Pizza a la Leña Chica/,
+      }),
+    );
+
+    await user.click(
+      screen.getByRole('button', {
+        name: 'Aumentar cantidad de Pizza a la Leña Chica',
+      }),
+    );
+
+    const order = screen.getByRole('region', {
+      name: 'Orden',
+    });
+
+    expect(within(order).getByText('2 productos')).toBeInTheDocument();
+    expect(within(order).getAllByRole('article')).toHaveLength(1);
+  });
+
+  it('decreases the quantity using the decrease button', async () => {
+    const user = userEvent.setup();
+
+    render(<App />);
+
+    const pizza = screen.getByRole('button', {
+      name: /Pizza a la Leña Chica/,
+    });
+
+    await user.click(pizza);
+    await user.click(pizza);
+
+    await user.click(
+      screen.getByRole('button', {
+        name: 'Reducir cantidad de Pizza a la Leña Chica',
+      }),
+    );
+
+    const order = screen.getByRole('region', {
+      name: 'Orden',
+    });
+
+    expect(within(order).getByText('1 producto')).toBeInTheDocument();
+    expect(within(order).getAllByRole('article')).toHaveLength(1);
+  });
+
+  it('does not decrease the quantity below one unit', async () => {
+    const user = userEvent.setup();
+
+    render(<App />);
+
+    await user.click(
+      screen.getByRole('button', {
+        name: /Pizza a la Leña Chica/,
+      }),
+    );
+
+    const decreaseButton = screen.getByRole('button', {
+      name: 'Reducir cantidad de Pizza a la Leña Chica',
+    });
+
+    expect(decreaseButton).toBeDisabled();
+
+    await user.click(decreaseButton);
+
+    const order = screen.getByRole('region', {
+      name: 'Orden',
+    });
+
+    expect(within(order).getByText('1 producto')).toBeInTheDocument();
+    expect(within(order).getAllByRole('article')).toHaveLength(1);
+  });
+
+  it('disables the increase button at ten units', async () => {
+    const user = userEvent.setup();
+
+    render(<App />);
+
+    await user.click(
+      screen.getByRole('button', {
+        name: /Pizza a la Leña Chica/,
+      }),
+    );
+
+    const increaseButton = screen.getByRole('button', {
+      name: 'Aumentar cantidad de Pizza a la Leña Chica',
+    });
+
+    for (let i = 0; i < 9; i++) {
+      await user.click(increaseButton);
+    }
+
+    expect(increaseButton).toBeDisabled();
+
+    await user.click(increaseButton);
+
+    const order = screen.getByRole('region', {
+      name: 'Orden',
+    });
+
+    expect(within(order).getByText('10 productos')).toBeInTheDocument();
+  });
+
+  it('updates totals when the product quantity changes', async () => {
+    const user = userEvent.setup();
+
+    render(<App />);
+
+    await user.click(
+      screen.getByRole('button', {
+        name: /Pizza a la Leña Chica/,
+      }),
+    );
+
+    const totals = screen.getByRole('region', {
+      name: 'Totales',
+    });
+
+    expect(within(totals).getAllByText('30,00 €')).toHaveLength(2);
+
+    await user.click(
+      screen.getByRole('button', {
+        name: 'Aumentar cantidad de Pizza a la Leña Chica',
+      }),
+    );
+
+    expect(within(totals).getAllByText('60,00 €')).toHaveLength(2);
+
+    await user.click(
+      screen.getByRole('button', {
+        name: 'Reducir cantidad de Pizza a la Leña Chica',
+      }),
+    );
+
+    expect(within(totals).getAllByText('30,00 €')).toHaveLength(2);
+  });
 });

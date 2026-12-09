@@ -4,9 +4,15 @@ import { formatCurrency } from '../../utils';
 
 type OrderItemProps = {
   item: OrderItemType;
+  onIncreaseQuantity: (id: number) => void;
+  onDecreaseQuantity: (id: number) => void;
 };
 
-export function OrderItem({ item }: OrderItemProps) {
+export function OrderItem({
+  item,
+  onIncreaseQuantity,
+  onDecreaseQuantity,
+}: OrderItemProps) {
   return (
     <article className="border-sand bg-ivory flex items-start gap-3 rounded-lg border p-3">
       <img
@@ -29,6 +35,7 @@ export function OrderItem({ item }: OrderItemProps) {
             type="button"
             aria-label={`Reducir cantidad de ${item.name}`}
             disabled={item.quantity <= MIN_ITEMS}
+            onClick={() => onDecreaseQuantity(item.id)}
             className="bg-sage text-forest hover:bg-sand focus-visible:outline-forest size-8 cursor-pointer rounded-md font-bold focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
           >
             −
@@ -42,6 +49,7 @@ export function OrderItem({ item }: OrderItemProps) {
             type="button"
             aria-label={`Aumentar cantidad de ${item.name}`}
             disabled={item.quantity >= MAX_ITEMS}
+            onClick={() => onIncreaseQuantity(item.id)}
             className="bg-sage text-forest hover:bg-sand focus-visible:outline-forest size-8 cursor-pointer rounded-md font-bold focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
           >
             +

@@ -1,3 +1,4 @@
+import { fn } from 'storybook/test';
 import preview from '../../../.storybook/preview';
 import { MAX_ITEMS, MIN_ITEMS } from '../../constants';
 import type { OrderItem as OrderItemType } from '../../types';
@@ -15,6 +16,10 @@ const meta = preview.meta({
   title: 'Components/OrderItem',
   component: OrderItem,
   tags: ['autodocs'],
+  args: {
+    onIncreaseQuantity: fn(),
+    onDecreaseQuantity: fn(),
+  },
   decorators: [
     (Story) => (
       <div className="w-full max-w-md">
