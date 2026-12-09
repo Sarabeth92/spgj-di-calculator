@@ -12,4 +12,16 @@ describe('App', () => {
       }),
     ).toBeInTheDocument();
   });
+
+  it('shows the menu title', () => {
+    render(<App />);
+
+    expect(screen.getByRole('heading', { name: 'Menú' })).toBeInTheDocument();
+  });
+
+  it('shows all twelve menu products', () => {
+    render(<App />);
+
+    expect(screen.getAllByRole('button')).toHaveLength(12);
+  });
 });
