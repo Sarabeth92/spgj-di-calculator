@@ -1,3 +1,4 @@
+import { fn } from 'storybook/test';
 import preview from '../../../.storybook/preview';
 import type { OrderItem } from '../../types';
 import { OrderTotals } from './OrderTotals';
@@ -30,6 +31,9 @@ const meta = preview.meta({
   title: 'Components/OrderTotals',
   component: OrderTotals,
   tags: ['autodocs'],
+  args: {
+    onClearOrder: fn(),
+  },
   decorators: [
     (Story) => (
       <div className="border-sand bg-ivory w-full max-w-md rounded-xl border p-4">

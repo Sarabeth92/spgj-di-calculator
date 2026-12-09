@@ -56,6 +56,11 @@ function App() {
     setOrder((prevOrder) => prevOrder.filter((item) => item.id !== id));
   }
 
+  function clearOrder() {
+    setOrder([]);
+    setTip(0);
+  }
+
   return (
     <>
       <Header />
@@ -83,7 +88,7 @@ function App() {
 
           <TipPercentageForm tip={tip} onSetTip={setTip} />
 
-          <OrderTotals order={order} tip={tip} />
+          <OrderTotals order={order} tip={tip} onClearOrder={clearOrder} />
         </div>
       </main>
     </>

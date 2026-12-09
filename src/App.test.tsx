@@ -625,4 +625,88 @@ describe('App', () => {
       }),
     ).toBeInTheDocument();
   });
+
+  it('removes all products when clearing the order', async () => {
+    const user = userEvent.setup();
+
+    render(<App />);
+
+    await user.click(
+      screen.getByRole('button', {
+        name: /Pizza a la Leña Chica/,
+      }),
+    );
+
+    await user.click(
+      screen.getByRole('button', {
+        name: /Rib Eye 800g/,
+      }),
+    );
+
+    await user.click(
+      screen.getByRole('button', {
+        name: 'Vaciar orden',
+      }),
+    );
+
+    const order = screen.getByRole('region', {
+      name: 'Orden',
+    });
+
+    expect(within(order).queryAllByRole('article')).toHaveLength(0);
+
+    expect(within(order).getByText('0 productos')).toBeInTheDocument();
+
+    expect(within(order).getByText('Tu orden está vacía')).toBeInTheDocument();
+  });
+
+  it('resets the selected tip when clearing the order', async () => {
+    const user = userEvent.setup();
+
+    render(<App />);
+
+    await user.click(
+      screen.getByRole('button', {
+        name: /Rib Eye 800g/,
+      }),
+    );
+
+    await user.click(screen.getByRole('button', { name: '20%' }));
+
+    await user.click(screen.getByRole('button', { name: 'Vaciar orden' }));
+
+    const tipForm = screen.getByRole('group', {
+      name: 'Porcentaje de propina',
+    });
+
+    expect(
+      within(tipForm).getAllByRole('button', { pressed: false }),
+    ).toHaveLength(3);
+  });
+
+  it('resets totals and disables action buttons when clearing the order', async () => {
+    const user = userEvent.setup();
+
+    render(<App />);
+
+    await user.click(
+      screen.getByRole('button', {
+        name: /Rib Eye 800g/,
+      }),
+    );
+
+    await user.click(screen.getByRole('button', { name: '20%' }));
+
+    await user.click(screen.getByRole('button', { name: 'Vaciar orden' }));
+
+    const totals = screen.getByRole('region', {
+      name: 'Totales',
+    });
+
+    expect(within(totals).getAllByText('0,00 €')).toHaveLength(3);
+
+    expect(screen.getByRole('button', { name: 'Vaciar orden' })).toBeDisabled();
+
+    expect(screen.getByRole('button', { name: 'Pagar' })).toBeDisabled();
+  });
 });
