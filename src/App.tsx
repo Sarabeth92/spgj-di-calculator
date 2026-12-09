@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import {
   Header,
   MenuItem,
@@ -6,83 +5,27 @@ import {
   OrderTotals,
   TipPercentageForm,
 } from './components';
-import { MAX_ITEMS, MIN_ITEMS } from './constants';
 import { menuItems } from './data/db';
-import type { MenuItem as MenuItemType, OrderItem } from './types';
-import { formatCurrency } from './utils';
+import { useOrder } from './hooks';
 
 function App() {
-  const [order, setOrder] = useState<OrderItem[]>([]);
-  const [tip, setTip] = useState<number>(0);
-  const [paymentMessage, setPaymentMessage] = useState<string>('');
-
-  function addItem(item: MenuItemType) {
-    setPaymentMessage('');
-
-    setOrder((prevOrder) => {
-      const itemExists = prevOrder.find(
-        (orderItem) => orderItem.id === item.id,
-      );
-
-      if (itemExists) {
-        return prevOrder.map((orderItem) =>
-          orderItem.id === item.id && orderItem.quantity < MAX_ITEMS
-            ? { ...orderItem, quantity: orderItem.quantity + 1 }
-            : orderItem,
-        );
-      }
-
-      return [...prevOrder, { ...item, quantity: 1 }];
-    });
-  }
-
-  function increaseQuantity(id: number) {
-    setOrder((prevOrder) =>
-      prevOrder.map((item) =>
-        item.id === id && item.quantity < MAX_ITEMS
-          ? { ...item, quantity: item.quantity + 1 }
-          : item,
-      ),
-    );
-  }
-
-  function decreaseQuantity(id: number) {
-    setOrder((prevOrder) =>
-      prevOrder.map((item) =>
-        item.id === id && item.quantity > MIN_ITEMS
-          ? { ...item, quantity: item.quantity - 1 }
-          : item,
-      ),
-    );
-  }
-
-  function removeItem(id: number) {
-    setOrder((prevOrder) => prevOrder.filter((item) => item.id !== id));
-  }
-
-  function clearOrder() {
-    setOrder([]);
-    setTip(0);
-    setPaymentMessage('');
-  }
-
-  function payOrder() {
-    if (order.length === 0) return;
-
-    const subtotal = order.reduce(
-      (total, item) => total + item.price * item.quantity,
-      0,
-    );
-
-    const tipAmount = subtotal * (tip / 100);
-    const total = subtotal + tipAmount;
-
-    clearOrder();
-
-    setPaymentMessage(
-      `Pago realizado correctamente. Importe abonado: ${formatCurrency(total)}.`,
-    );
-  }
+  const {
+    order,
+    tip,
+    paymentMessage,
+    totalItems,
+    subtotal,
+    tipAmount,
+    total,
+    isEmpty,
+    addItem,
+    increaseQuantity,
+    decreaseQuantity,
+    removeItem,
+    setTip,
+    clearOrder,
+    payOrder,
+  } = useOrder();
 
   return (
     <>
@@ -104,6 +47,7 @@ function App() {
         <div className="border-sand bg-ivory flex min-w-0 flex-col gap-5 rounded-xl border p-4 shadow-sm lg:col-span-2">
           <OrderContents
             order={order}
+            totalItems={totalItems}
             onIncreaseQuantity={increaseQuantity}
             onDecreaseQuantity={decreaseQuantity}
             onRemoveItem={removeItem}
@@ -112,8 +56,10 @@ function App() {
           <TipPercentageForm tip={tip} onSetTip={setTip} />
 
           <OrderTotals
-            order={order}
-            tip={tip}
+            subtotal={subtotal}
+            tipAmount={tipAmount}
+            total={total}
+            isEmpty={isEmpty}
             onClearOrder={clearOrder}
             onPayOrder={payOrder}
           />

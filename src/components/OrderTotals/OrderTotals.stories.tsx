@@ -1,31 +1,6 @@
 import { fn } from 'storybook/test';
 import preview from '../../../.storybook/preview';
-import type { OrderItem } from '../../types';
 import { OrderTotals } from './OrderTotals';
-
-const order: OrderItem[] = [
-  {
-    id: 1,
-    name: 'Pizza a la Leña Chica',
-    price: 30,
-    image: 'pizza_chica',
-    quantity: 2,
-  },
-  {
-    id: 7,
-    name: 'Rib Eye 800g',
-    price: 100,
-    image: 'rib_eye',
-    quantity: 1,
-  },
-  {
-    id: 9,
-    name: 'Tequila',
-    price: 40,
-    image: 'tequila',
-    quantity: 1,
-  },
-];
 
 const meta = preview.meta({
   title: 'Components/OrderTotals',
@@ -46,21 +21,27 @@ const meta = preview.meta({
 
 export const Empty = meta.story({
   args: {
-    order: [],
-    tip: 0,
+    subtotal: 0,
+    tipAmount: 0,
+    total: 0,
+    isEmpty: true,
   },
 });
 
 export const WithoutTip = meta.story({
   args: {
-    order,
-    tip: 0,
+    subtotal: 200,
+    tipAmount: 0,
+    total: 200,
+    isEmpty: false,
   },
 });
 
 export const WithTip = meta.story({
   args: {
-    order,
-    tip: 20,
+    subtotal: 200,
+    tipAmount: 40,
+    total: 240,
+    isEmpty: false,
   },
 });
