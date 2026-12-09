@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   Header,
   MenuItem,
@@ -6,8 +7,12 @@ import {
   TipPercentageForm,
 } from './components';
 import { menuItems } from './data/db';
+import type { OrderItem } from './types';
 
 function App() {
+  const [order] = useState<OrderItem[]>([]);
+  const [tip] = useState<number>(0);
+
   return (
     <>
       <Header />
@@ -26,11 +31,11 @@ function App() {
         </section>
 
         <div className="border-sand bg-ivory flex min-w-0 flex-col gap-5 rounded-xl border p-4 shadow-sm lg:col-span-2">
-          <OrderContents order={[]} />
+          <OrderContents order={order} />
 
-          <TipPercentageForm tip={0} />
+          <TipPercentageForm tip={tip} />
 
-          <OrderTotals order={[]} tip={0} />
+          <OrderTotals order={order} tip={tip} />
         </div>
       </main>
     </>
