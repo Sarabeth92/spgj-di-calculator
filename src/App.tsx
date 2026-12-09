@@ -12,7 +12,7 @@ import type { MenuItem as MenuItemType, OrderItem } from './types';
 
 function App() {
   const [order, setOrder] = useState<OrderItem[]>([]);
-  const [tip] = useState<number>(0);
+  const [tip, setTip] = useState<number>(0);
 
   function addItem(item: MenuItemType) {
     setOrder((prevOrder) => {
@@ -81,7 +81,7 @@ function App() {
             onRemoveItem={removeItem}
           />
 
-          <TipPercentageForm tip={tip} />
+          <TipPercentageForm tip={tip} onSetTip={setTip} />
 
           <OrderTotals order={order} tip={tip} />
         </div>

@@ -474,4 +474,155 @@ describe('App', () => {
     expect(within(order).getAllByRole('article')).toHaveLength(2);
     expect(within(totals).getAllByText('100,00 €')).toHaveLength(2);
   });
+
+  it('shows no selected tip initially', () => {
+    render(<App />);
+
+    const tipForm = screen.getByRole('group', {
+      name: 'Porcentaje de propina',
+    });
+
+    expect(
+      within(tipForm).getAllByRole('button', { pressed: false }),
+    ).toHaveLength(3);
+  });
+
+  it('updates totals when selecting a tip percentage', async () => {
+    const user = userEvent.setup();
+
+    render(<App />);
+
+    await user.click(
+      screen.getByRole('button', {
+        name: /Rib Eye 800g/,
+      }),
+    );
+
+    await user.click(screen.getByRole('button', { name: '20%' }));
+
+    const totals = screen.getByRole('region', {
+      name: 'Totales',
+    });
+
+    expect(within(totals).getByText('100,00 €')).toBeInTheDocument();
+    expect(within(totals).getByText('20,00 €')).toBeInTheDocument();
+    expect(within(totals).getByText('120,00 €')).toBeInTheDocument();
+  });
+
+  it('replaces the previously selected tip percentage', async () => {
+    const user = userEvent.setup();
+
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: '10%' }));
+
+    await user.click(screen.getByRole('button', { name: '50%' }));
+
+    expect(
+      screen.getByRole('button', {
+        name: '10%',
+        pressed: false,
+      }),
+    ).toBeInTheDocument();
+
+    expect(
+      screen.getByRole('button', {
+        name: '50%',
+        pressed: true,
+      }),
+    ).toBeInTheDocument();
+
+    expect(screen.getAllByRole('button', { pressed: true })).toHaveLength(1);
+  });
+
+  it('recalculates the tip when increasing product quantities', async () => {
+    const user = userEvent.setup();
+
+    render(<App />);
+
+    await user.click(
+      screen.getByRole('button', {
+        name: /Pizza a la Leña Chica/,
+      }),
+    );
+
+    await user.click(screen.getByRole('button', { name: '20%' }));
+
+    const totals = screen.getByRole('region', {
+      name: 'Totales',
+    });
+
+    expect(within(totals).getByText('6,00 €')).toBeInTheDocument();
+    expect(within(totals).getByText('36,00 €')).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole('button', {
+        name: 'Aumentar cantidad de Pizza a la Leña Chica',
+      }),
+    );
+
+    expect(within(totals).getByText('60,00 €')).toBeInTheDocument();
+    expect(within(totals).getByText('12,00 €')).toBeInTheDocument();
+    expect(within(totals).getByText('72,00 €')).toBeInTheDocument();
+  });
+
+  it('recalculates the subtotal, tip and total after removing a product', async () => {
+    const user = userEvent.setup();
+
+    render(<App />);
+
+    const pizza = screen.getByRole('button', {
+      name: /Pizza a la Leña Chica/,
+    });
+
+    await user.click(pizza);
+    await user.click(pizza);
+
+    await user.click(
+      screen.getByRole('button', {
+        name: /Rib Eye 800g/,
+      }),
+    );
+
+    await user.click(
+      screen.getByRole('button', {
+        name: /Tequila/,
+      }),
+    );
+
+    await user.click(screen.getByRole('button', { name: '20%' }));
+
+    const totals = screen.getByRole('region', {
+      name: 'Totales',
+    });
+
+    const order = screen.getByRole('region', {
+      name: 'Orden',
+    });
+
+    expect(within(order).getByText('4 productos')).toBeInTheDocument();
+
+    expect(within(totals).getByText('200,00 €')).toBeInTheDocument();
+    expect(within(totals).getByText('40,00 €')).toBeInTheDocument();
+    expect(within(totals).getByText('240,00 €')).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole('button', {
+        name: 'Eliminar Rib Eye 800g',
+      }),
+    );
+
+    expect(within(order).getByText('3 productos')).toBeInTheDocument();
+
+    expect(within(totals).getByText('100,00 €')).toBeInTheDocument();
+    expect(within(totals).getByText('20,00 €')).toBeInTheDocument();
+    expect(within(totals).getByText('120,00 €')).toBeInTheDocument();
+
+    expect(
+      screen.getByRole('button', {
+        name: '20%',
+        pressed: true,
+      }),
+    ).toBeInTheDocument();
+  });
 });
