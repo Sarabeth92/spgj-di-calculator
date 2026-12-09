@@ -19,6 +19,7 @@ const meta = preview.meta({
   args: {
     onIncreaseQuantity: fn(),
     onDecreaseQuantity: fn(),
+    onRemoveItem: fn(),
   },
   decorators: [
     (Story) => (

@@ -338,4 +338,140 @@ describe('App', () => {
 
     expect(within(totals).getAllByText('30,00 €')).toHaveLength(2);
   });
+
+  it('removes a product from the order', async () => {
+    const user = userEvent.setup();
+
+    render(<App />);
+
+    await user.click(
+      screen.getByRole('button', {
+        name: /Pizza a la Leña Chica/,
+      }),
+    );
+
+    await user.click(
+      screen.getByRole('button', {
+        name: /Rib Eye 800g/,
+      }),
+    );
+
+    await user.click(
+      screen.getByRole('button', {
+        name: 'Eliminar Rib Eye 800g',
+      }),
+    );
+
+    const order = screen.getByRole('region', {
+      name: 'Orden',
+    });
+
+    expect(within(order).queryByText('Rib Eye 800g')).not.toBeInTheDocument();
+
+    expect(
+      within(order).getByText('Pizza a la Leña Chica'),
+    ).toBeInTheDocument();
+
+    expect(within(order).getAllByRole('article')).toHaveLength(1);
+  });
+
+  it('removes the entire line regardless of its quantity', async () => {
+    const user = userEvent.setup();
+
+    render(<App />);
+
+    const pizza = screen.getByRole('button', {
+      name: /Pizza a la Leña Chica/,
+    });
+
+    await user.click(pizza);
+    await user.click(pizza);
+    await user.click(pizza);
+
+    await user.click(
+      screen.getByRole('button', {
+        name: 'Eliminar Pizza a la Leña Chica',
+      }),
+    );
+
+    const order = screen.getByRole('region', {
+      name: 'Orden',
+    });
+
+    expect(within(order).queryAllByRole('article')).toHaveLength(0);
+    expect(within(order).getByText('0 productos')).toBeInTheDocument();
+  });
+
+  it('shows the empty order message after removing the last product', async () => {
+    const user = userEvent.setup();
+
+    render(<App />);
+
+    await user.click(
+      screen.getByRole('button', {
+        name: /Pizza a la Leña Chica/,
+      }),
+    );
+
+    await user.click(
+      screen.getByRole('button', {
+        name: 'Eliminar Pizza a la Leña Chica',
+      }),
+    );
+
+    expect(screen.getByText('Tu orden está vacía')).toBeInTheDocument();
+
+    expect(
+      screen.getByText('Añade productos desde el menú'),
+    ).toBeInTheDocument();
+
+    expect(screen.getByRole('button', { name: 'Vaciar orden' })).toBeDisabled();
+
+    expect(screen.getByRole('button', { name: 'Pagar' })).toBeDisabled();
+  });
+
+  it('updates totals and product count after removing an item', async () => {
+    const user = userEvent.setup();
+
+    render(<App />);
+
+    const pizza = screen.getByRole('button', {
+      name: /Pizza a la Leña Chica/,
+    });
+
+    await user.click(pizza);
+    await user.click(pizza);
+
+    await user.click(
+      screen.getByRole('button', {
+        name: /Rib Eye 800g/,
+      }),
+    );
+
+    await user.click(
+      screen.getByRole('button', {
+        name: /Tequila/,
+      }),
+    );
+
+    const totals = screen.getByRole('region', {
+      name: 'Totales',
+    });
+
+    expect(within(totals).getAllByText('200,00 €')).toHaveLength(2);
+
+    await user.click(
+      screen.getByRole('button', {
+        name: 'Eliminar Rib Eye 800g',
+      }),
+    );
+
+    const order = screen.getByRole('region', {
+      name: 'Orden',
+    });
+
+    expect(within(order).getByText('3 productos')).toBeInTheDocument();
+    expect(within(order).getAllByRole('article')).toHaveLength(2);
+    expect(within(totals).getAllByText('100,00 €')).toHaveLength(2);
+  });
 });

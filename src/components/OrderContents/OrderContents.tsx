@@ -6,12 +6,14 @@ type OrderContentsProps = {
   order: OrderItemType[];
   onIncreaseQuantity: (id: number) => void;
   onDecreaseQuantity: (id: number) => void;
+  onRemoveItem: (id: number) => void;
 };
 
 export function OrderContents({
   order,
   onIncreaseQuantity,
   onDecreaseQuantity,
+  onRemoveItem,
 }: OrderContentsProps) {
   const totalItems = order.reduce((total, item) => total + item.quantity, 0);
 
@@ -48,6 +50,7 @@ export function OrderContents({
               item={item}
               onIncreaseQuantity={onIncreaseQuantity}
               onDecreaseQuantity={onDecreaseQuantity}
+              onRemoveItem={onRemoveItem}
             />
           ))}
         </div>

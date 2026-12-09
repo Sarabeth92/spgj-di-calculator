@@ -6,12 +6,14 @@ type OrderItemProps = {
   item: OrderItemType;
   onIncreaseQuantity: (id: number) => void;
   onDecreaseQuantity: (id: number) => void;
+  onRemoveItem: (id: number) => void;
 };
 
 export function OrderItem({
   item,
   onIncreaseQuantity,
   onDecreaseQuantity,
+  onRemoveItem,
 }: OrderItemProps) {
   return (
     <article className="border-sand bg-ivory flex items-start gap-3 rounded-lg border p-3">
@@ -62,6 +64,7 @@ export function OrderItem({
           <button
             type="button"
             aria-label={`Eliminar ${item.name}`}
+            onClick={() => onRemoveItem(item.id)}
             className="text-terracotta hover:bg-sand focus-visible:outline-forest flex size-8 cursor-pointer items-center justify-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             <svg

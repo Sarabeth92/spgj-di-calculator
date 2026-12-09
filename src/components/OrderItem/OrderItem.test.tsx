@@ -13,51 +13,35 @@ const item: OrderItemType = {
   quantity: 2,
 };
 
+const callbacks = {
+  onIncreaseQuantity: vi.fn(),
+  onDecreaseQuantity: vi.fn(),
+  onRemoveItem: vi.fn(),
+};
+
 describe('OrderItem', () => {
   it('shows the product name and unit price', () => {
-    render(
-      <OrderItem
-        item={item}
-        onIncreaseQuantity={vi.fn()}
-        onDecreaseQuantity={vi.fn()}
-      />,
-    );
+    render(<OrderItem item={item} {...callbacks} />);
 
     expect(screen.getByText(item.name)).toBeInTheDocument();
     expect(screen.getByText('30,00 € / unidad')).toBeInTheDocument();
   });
 
   it('shows the quantity', () => {
-    render(
-      <OrderItem
-        item={item}
-        onIncreaseQuantity={vi.fn()}
-        onDecreaseQuantity={vi.fn()}
-      />,
-    );
+    render(<OrderItem item={item} {...callbacks} />);
 
     expect(screen.getByText('2')).toBeInTheDocument();
   });
 
   it('shows the calculated line total', () => {
-    render(
-      <OrderItem
-        item={item}
-        onIncreaseQuantity={vi.fn()}
-        onDecreaseQuantity={vi.fn()}
-      />,
-    );
+    render(<OrderItem item={item} {...callbacks} />);
 
     expect(screen.getByText('60,00 €')).toBeInTheDocument();
   });
 
   it('disables the decrease button at the minimum quantity', () => {
     render(
-      <OrderItem
-        item={{ ...item, quantity: MIN_ITEMS }}
-        onIncreaseQuantity={vi.fn()}
-        onDecreaseQuantity={vi.fn()}
-      />,
+      <OrderItem item={{ ...item, quantity: MIN_ITEMS }} {...callbacks} />,
     );
 
     expect(
@@ -69,11 +53,7 @@ describe('OrderItem', () => {
 
   it('disables the increase button at the maximum quantity', () => {
     render(
-      <OrderItem
-        item={{ ...item, quantity: MAX_ITEMS }}
-        onIncreaseQuantity={vi.fn()}
-        onDecreaseQuantity={vi.fn()}
-      />,
+      <OrderItem item={{ ...item, quantity: MAX_ITEMS }} {...callbacks} />,
     );
 
     expect(
@@ -84,13 +64,7 @@ describe('OrderItem', () => {
   });
 
   it('enables both quantity buttons between the limits', () => {
-    render(
-      <OrderItem
-        item={item}
-        onIncreaseQuantity={vi.fn()}
-        onDecreaseQuantity={vi.fn()}
-      />,
-    );
+    render(<OrderItem item={item} {...callbacks} />);
 
     expect(
       screen.getByRole('button', {
@@ -106,13 +80,7 @@ describe('OrderItem', () => {
   });
 
   it('shows an accessible remove button', () => {
-    render(
-      <OrderItem
-        item={item}
-        onIncreaseQuantity={vi.fn()}
-        onDecreaseQuantity={vi.fn()}
-      />,
-    );
+    render(<OrderItem item={item} {...callbacks} />);
 
     expect(
       screen.getByRole('button', {
@@ -128,8 +96,8 @@ describe('OrderItem', () => {
     render(
       <OrderItem
         item={item}
+        {...callbacks}
         onIncreaseQuantity={onIncreaseQuantity}
-        onDecreaseQuantity={vi.fn()}
       />,
     );
 
@@ -150,7 +118,7 @@ describe('OrderItem', () => {
     render(
       <OrderItem
         item={item}
-        onIncreaseQuantity={vi.fn()}
+        {...callbacks}
         onDecreaseQuantity={onDecreaseQuantity}
       />,
     );
@@ -172,8 +140,8 @@ describe('OrderItem', () => {
     render(
       <OrderItem
         item={{ ...item, quantity: MAX_ITEMS }}
+        {...callbacks}
         onIncreaseQuantity={onIncreaseQuantity}
-        onDecreaseQuantity={vi.fn()}
       />,
     );
 
@@ -193,7 +161,7 @@ describe('OrderItem', () => {
     render(
       <OrderItem
         item={{ ...item, quantity: MIN_ITEMS }}
-        onIncreaseQuantity={vi.fn()}
+        {...callbacks}
         onDecreaseQuantity={onDecreaseQuantity}
       />,
     );
@@ -205,5 +173,23 @@ describe('OrderItem', () => {
     );
 
     expect(onDecreaseQuantity).not.toHaveBeenCalled();
+  });
+
+  it('calls onRemoveItem with the product id', async () => {
+    const user = userEvent.setup();
+    const onRemoveItem = vi.fn();
+
+    render(
+      <OrderItem item={item} {...callbacks} onRemoveItem={onRemoveItem} />,
+    );
+
+    await user.click(
+      screen.getByRole('button', {
+        name: `Eliminar ${item.name}`,
+      }),
+    );
+
+    expect(onRemoveItem).toHaveBeenCalledTimes(1);
+    expect(onRemoveItem).toHaveBeenCalledWith(item.id);
   });
 });

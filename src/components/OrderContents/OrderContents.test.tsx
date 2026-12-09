@@ -21,27 +21,21 @@ const order: OrderItemType[] = [
   },
 ];
 
+const callbacks = {
+  onIncreaseQuantity: vi.fn(),
+  onDecreaseQuantity: vi.fn(),
+  onRemoveItem: vi.fn(),
+};
+
 describe('OrderContents', () => {
   it('shows the order title', () => {
-    render(
-      <OrderContents
-        order={[]}
-        onIncreaseQuantity={vi.fn()}
-        onDecreaseQuantity={vi.fn()}
-      />,
-    );
+    render(<OrderContents order={[]} {...callbacks} />);
 
     expect(screen.getByRole('heading', { name: 'Orden' })).toBeInTheDocument();
   });
 
   it('shows the empty order message', () => {
-    render(
-      <OrderContents
-        order={[]}
-        onIncreaseQuantity={vi.fn()}
-        onDecreaseQuantity={vi.fn()}
-      />,
-    );
+    render(<OrderContents order={[]} {...callbacks} />);
 
     expect(screen.getByText('Tu orden está vacía')).toBeInTheDocument();
 
@@ -51,60 +45,32 @@ describe('OrderContents', () => {
   });
 
   it('shows zero products when the order is empty', () => {
-    render(
-      <OrderContents
-        order={[]}
-        onIncreaseQuantity={vi.fn()}
-        onDecreaseQuantity={vi.fn()}
-      />,
-    );
+    render(<OrderContents order={[]} {...callbacks} />);
 
     expect(screen.getByText('0 productos')).toBeInTheDocument();
   });
 
   it('renders all order lines', () => {
-    render(
-      <OrderContents
-        order={order}
-        onIncreaseQuantity={vi.fn()}
-        onDecreaseQuantity={vi.fn()}
-      />,
-    );
+    render(<OrderContents order={order} {...callbacks} />);
 
     expect(screen.getAllByRole('article')).toHaveLength(2);
   });
 
   it('counts total units instead of different products', () => {
-    render(
-      <OrderContents
-        order={order}
-        onIncreaseQuantity={vi.fn()}
-        onDecreaseQuantity={vi.fn()}
-      />,
-    );
+    render(<OrderContents order={order} {...callbacks} />);
 
     expect(screen.getByText('3 productos')).toBeInTheDocument();
   });
 
   it('hides the empty message when the order contains products', () => {
-    render(
-      <OrderContents
-        order={order}
-        onIncreaseQuantity={vi.fn()}
-        onDecreaseQuantity={vi.fn()}
-      />,
-    );
+    render(<OrderContents order={order} {...callbacks} />);
 
     expect(screen.queryByText('Tu orden está vacía')).not.toBeInTheDocument();
   });
 
   it('uses the singular label for one product', () => {
     render(
-      <OrderContents
-        order={[{ ...order[0], quantity: 1 }]}
-        onIncreaseQuantity={vi.fn()}
-        onDecreaseQuantity={vi.fn()}
-      />,
+      <OrderContents order={[{ ...order[0], quantity: 1 }]} {...callbacks} />,
     );
 
     expect(screen.getByText('1 producto')).toBeInTheDocument();
@@ -117,8 +83,8 @@ describe('OrderContents', () => {
     render(
       <OrderContents
         order={order}
+        {...callbacks}
         onIncreaseQuantity={onIncreaseQuantity}
-        onDecreaseQuantity={vi.fn()}
       />,
     );
 
@@ -139,7 +105,7 @@ describe('OrderContents', () => {
     render(
       <OrderContents
         order={order}
-        onIncreaseQuantity={vi.fn()}
+        {...callbacks}
         onDecreaseQuantity={onDecreaseQuantity}
       />,
     );
@@ -152,5 +118,27 @@ describe('OrderContents', () => {
 
     expect(onDecreaseQuantity).toHaveBeenCalledTimes(1);
     expect(onDecreaseQuantity).toHaveBeenCalledWith(1);
+  });
+
+  it('forwards the remove callback to the order item', async () => {
+    const user = userEvent.setup();
+    const onRemoveItem = vi.fn();
+
+    render(
+      <OrderContents
+        order={order}
+        {...callbacks}
+        onRemoveItem={onRemoveItem}
+      />,
+    );
+
+    await user.click(
+      screen.getByRole('button', {
+        name: 'Eliminar Rib Eye 800g',
+      }),
+    );
+
+    expect(onRemoveItem).toHaveBeenCalledTimes(1);
+    expect(onRemoveItem).toHaveBeenCalledWith(7);
   });
 });

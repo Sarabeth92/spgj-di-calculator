@@ -52,6 +52,10 @@ function App() {
     );
   }
 
+  function removeItem(id: number) {
+    setOrder((prevOrder) => prevOrder.filter((item) => item.id !== id));
+  }
+
   return (
     <>
       <Header />
@@ -74,6 +78,7 @@ function App() {
             order={order}
             onIncreaseQuantity={increaseQuantity}
             onDecreaseQuantity={decreaseQuantity}
+            onRemoveItem={removeItem}
           />
 
           <TipPercentageForm tip={tip} />
