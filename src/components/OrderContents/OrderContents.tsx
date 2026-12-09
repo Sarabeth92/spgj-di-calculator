@@ -4,6 +4,7 @@ import { OrderItem } from '../OrderItem';
 
 type OrderContentsProps = {
   order: OrderItemType[];
+  totalItems: number;
   onIncreaseQuantity: (id: number) => void;
   onDecreaseQuantity: (id: number) => void;
   onRemoveItem: (id: number) => void;
@@ -11,12 +12,11 @@ type OrderContentsProps = {
 
 export function OrderContents({
   order,
+  totalItems,
   onIncreaseQuantity,
   onDecreaseQuantity,
   onRemoveItem,
 }: OrderContentsProps) {
-  const totalItems = order.reduce((total, item) => total + item.quantity, 0);
-
   return (
     <section aria-labelledby="order-title">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">

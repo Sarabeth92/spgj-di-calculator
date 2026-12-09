@@ -1,28 +1,22 @@
-import type { OrderItem } from '../../types';
 import { formatCurrency } from '../../utils';
 
 type OrderTotalsProps = {
-  order: OrderItem[];
-  tip: number;
+  subtotal: number;
+  tipAmount: number;
+  total: number;
+  isEmpty: boolean;
   onClearOrder: () => void;
   onPayOrder: () => void;
 };
 
 export function OrderTotals({
-  order,
-  tip,
+  subtotal,
+  tipAmount,
+  total,
+  isEmpty,
   onClearOrder,
   onPayOrder,
 }: OrderTotalsProps) {
-  const subtotal = order.reduce(
-    (total, item) => total + item.price * item.quantity,
-    0,
-  );
-
-  const tipAmount = subtotal * (tip / 100);
-  const total = subtotal + tipAmount;
-  const isEmpty = order.length === 0;
-
   return (
     <section
       aria-labelledby="totals-title"

@@ -23,6 +23,7 @@ const meta = preview.meta({
 export const Empty = meta.story({
   args: {
     order: [],
+    totalItems: 0,
   },
 });
 
@@ -44,5 +45,6 @@ export const WithItems = meta.story({
         quantity: 1,
       },
     ],
+    totalItems: 3,
   },
 });

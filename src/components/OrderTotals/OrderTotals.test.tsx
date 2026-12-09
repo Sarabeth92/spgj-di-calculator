@@ -1,32 +1,28 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import type { OrderItem } from '../../types';
 import { OrderTotals } from './OrderTotals';
 
-const order: OrderItem[] = [
-  {
-    id: 1,
-    name: 'Pizza a la Leña Chica',
-    price: 30,
-    image: 'pizza_chica',
-    quantity: 2,
-  },
-  {
-    id: 7,
-    name: 'Rib Eye 800g',
-    price: 100,
-    image: 'rib_eye',
-    quantity: 1,
-  },
-  {
-    id: 9,
-    name: 'Tequila',
-    price: 40,
-    image: 'tequila',
-    quantity: 1,
-  },
-];
+const emptyTotals = {
+  subtotal: 0,
+  tipAmount: 0,
+  total: 0,
+  isEmpty: true,
+};
+
+const totalsWithTip = {
+  subtotal: 200,
+  tipAmount: 40,
+  total: 240,
+  isEmpty: false,
+};
+
+const totalsWithoutTip = {
+  subtotal: 200,
+  tipAmount: 0,
+  total: 200,
+  isEmpty: false,
+};
 
 const callbacks = {
   onClearOrder: vi.fn(),
@@ -35,7 +31,7 @@ const callbacks = {
 
 describe('OrderTotals', () => {
   it('shows the totals title', () => {
-    render(<OrderTotals order={[]} tip={0} {...callbacks} />);
+    render(<OrderTotals {...emptyTotals} {...callbacks} />);
 
     expect(
       screen.getByRole('heading', { name: 'Totales' }),
@@ -43,38 +39,39 @@ describe('OrderTotals', () => {
   });
 
   it('shows zero amounts when the order is empty', () => {
-    render(<OrderTotals order={[]} tip={0} {...callbacks} />);
+    render(<OrderTotals {...emptyTotals} {...callbacks} />);
 
     expect(screen.getAllByText('0,00 €')).toHaveLength(3);
   });
 
-  it('calculates the subtotal', () => {
-    render(<OrderTotals order={order} tip={20} {...callbacks} />);
+  it('shows the subtotal', () => {
+    render(<OrderTotals {...totalsWithTip} {...callbacks} />);
 
     expect(screen.getByText('200,00 €')).toBeInTheDocument();
   });
 
-  it('calculates the tip amount', () => {
-    render(<OrderTotals order={order} tip={20} {...callbacks} />);
+  it('shows the tip amount', () => {
+    render(<OrderTotals {...totalsWithTip} {...callbacks} />);
 
     expect(screen.getByText('40,00 €')).toBeInTheDocument();
   });
 
-  it('calculates the total including the tip', () => {
-    render(<OrderTotals order={order} tip={20} {...callbacks} />);
+  it('shows the total including the tip', () => {
+    render(<OrderTotals {...totalsWithTip} {...callbacks} />);
 
     expect(screen.getByText('240,00 €')).toBeInTheDocument();
   });
 
-  it('calculates the total without a tip', () => {
-    render(<OrderTotals order={order} tip={0} {...callbacks} />);
+  it('shows the total without a tip', () => {
+    render(<OrderTotals {...totalsWithoutTip} {...callbacks} />);
 
     expect(screen.getAllByText('200,00 €')).toHaveLength(2);
+
     expect(screen.getByText('0,00 €')).toBeInTheDocument();
   });
 
   it('disables the action buttons when the order is empty', () => {
-    render(<OrderTotals order={[]} tip={0} {...callbacks} />);
+    render(<OrderTotals {...emptyTotals} {...callbacks} />);
 
     expect(screen.getByRole('button', { name: 'Vaciar orden' })).toBeDisabled();
 
@@ -82,7 +79,7 @@ describe('OrderTotals', () => {
   });
 
   it('enables the action buttons when the order contains items', () => {
-    render(<OrderTotals order={order} tip={20} {...callbacks} />);
+    render(<OrderTotals {...totalsWithTip} {...callbacks} />);
 
     expect(screen.getByRole('button', { name: 'Vaciar orden' })).toBeEnabled();
 
@@ -95,8 +92,7 @@ describe('OrderTotals', () => {
 
     render(
       <OrderTotals
-        order={order}
-        tip={20}
+        {...totalsWithTip}
         {...callbacks}
         onClearOrder={onClearOrder}
       />,
@@ -113,8 +109,7 @@ describe('OrderTotals', () => {
 
     render(
       <OrderTotals
-        order={[]}
-        tip={0}
+        {...emptyTotals}
         {...callbacks}
         onClearOrder={onClearOrder}
       />,
@@ -130,12 +125,7 @@ describe('OrderTotals', () => {
     const onPayOrder = vi.fn();
 
     render(
-      <OrderTotals
-        order={order}
-        tip={20}
-        {...callbacks}
-        onPayOrder={onPayOrder}
-      />,
+      <OrderTotals {...totalsWithTip} {...callbacks} onPayOrder={onPayOrder} />,
     );
 
     await user.click(screen.getByRole('button', { name: 'Pagar' }));
@@ -148,7 +138,7 @@ describe('OrderTotals', () => {
     const onPayOrder = vi.fn();
 
     render(
-      <OrderTotals order={[]} tip={0} {...callbacks} onPayOrder={onPayOrder} />,
+      <OrderTotals {...emptyTotals} {...callbacks} onPayOrder={onPayOrder} />,
     );
 
     await user.click(screen.getByRole('button', { name: 'Pagar' }));
