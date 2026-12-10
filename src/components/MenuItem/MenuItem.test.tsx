@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
+import { renderWithProviders } from '../../test';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { MenuItem as MenuItemType } from '../../types';
@@ -13,19 +14,19 @@ const item: MenuItemType = {
 
 describe('MenuItem', () => {
   it('shows the product name', () => {
-    render(<MenuItem item={item} onAddItem={vi.fn()} />);
+    renderWithProviders(<MenuItem item={item} onAddItem={vi.fn()} />);
 
     expect(screen.getByText(item.name)).toBeInTheDocument();
   });
 
   it('shows the formatted product price', () => {
-    render(<MenuItem item={item} onAddItem={vi.fn()} />);
+    renderWithProviders(<MenuItem item={item} onAddItem={vi.fn()} />);
 
     expect(screen.getByText('30,00 €')).toBeInTheDocument();
   });
 
   it('renders an accessible product button', () => {
-    render(<MenuItem item={item} onAddItem={vi.fn()} />);
+    renderWithProviders(<MenuItem item={item} onAddItem={vi.fn()} />);
 
     expect(
       screen.getByRole('button', {
@@ -38,7 +39,7 @@ describe('MenuItem', () => {
     const user = userEvent.setup();
     const onAddItem = vi.fn();
 
-    render(<MenuItem item={item} onAddItem={onAddItem} />);
+    renderWithProviders(<MenuItem item={item} onAddItem={onAddItem} />);
 
     await user.click(
       screen.getByRole('button', {

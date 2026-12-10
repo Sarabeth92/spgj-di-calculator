@@ -1,12 +1,25 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import App from './App';
 import { OrderProvider } from './context';
+import { createMemoryRouter, RouterProvider } from 'react-router-dom';
+import { routes } from './router';
+
+function renderApp() {
+  const router = createMemoryRouter(routes, {
+    initialEntries: ['/'],
+  });
+
+  return render(
+    <OrderProvider>
+      <RouterProvider router={router} />
+    </OrderProvider>,
+  );
+}
 
 describe('App', () => {
   it('shows the application title', () => {
-    render(<App />, { wrapper: OrderProvider });
+    renderApp();
 
     expect(
       screen.getByRole('heading', {
@@ -16,13 +29,13 @@ describe('App', () => {
   });
 
   it('shows the menu title', () => {
-    render(<App />, { wrapper: OrderProvider });
+    renderApp();
 
     expect(screen.getByRole('heading', { name: 'Menú' })).toBeInTheDocument();
   });
 
   it('shows all twelve menu products', () => {
-    render(<App />, { wrapper: OrderProvider });
+    renderApp();
 
     const menu = screen.getByRole('region', {
       name: 'Menú',
@@ -32,7 +45,7 @@ describe('App', () => {
   });
 
   it('shows the tip percentage selector', () => {
-    render(<App />, { wrapper: OrderProvider });
+    renderApp();
 
     expect(
       screen.getByRole('group', {
@@ -44,7 +57,7 @@ describe('App', () => {
   it('adds a product to the order', async () => {
     const user = userEvent.setup();
 
-    render(<App />, { wrapper: OrderProvider });
+    renderApp();
 
     await user.click(
       screen.getByRole('button', {
@@ -68,7 +81,7 @@ describe('App', () => {
   it('increases the quantity without duplicating the product', async () => {
     const user = userEvent.setup();
 
-    render(<App />, { wrapper: OrderProvider });
+    renderApp();
 
     const product = screen.getByRole('button', {
       name: /Pizza a la Leña Chica/,
@@ -88,7 +101,7 @@ describe('App', () => {
   it('adds different products to separate order lines', async () => {
     const user = userEvent.setup();
 
-    render(<App />, { wrapper: OrderProvider });
+    renderApp();
 
     await user.click(
       screen.getByRole('button', {
@@ -116,7 +129,7 @@ describe('App', () => {
   it('does not exceed the maximum quantity of ten units', async () => {
     const user = userEvent.setup();
 
-    render(<App />, { wrapper: OrderProvider });
+    renderApp();
 
     const product = screen.getByRole('button', {
       name: /Pizza a la Leña Chica/,
@@ -137,7 +150,7 @@ describe('App', () => {
   it('counts total units instead of order lines', async () => {
     const user = userEvent.setup();
 
-    render(<App />, { wrapper: OrderProvider });
+    renderApp();
 
     const pizza = screen.getByRole('button', {
       name: /Pizza a la Leña Chica/,
@@ -169,7 +182,7 @@ describe('App', () => {
   it('updates the subtotal and total when products are added', async () => {
     const user = userEvent.setup();
 
-    render(<App />, { wrapper: OrderProvider });
+    renderApp();
 
     const pizza = screen.getByRole('button', {
       name: /Pizza a la Leña Chica/,
@@ -201,7 +214,7 @@ describe('App', () => {
   it('increases the quantity using the increase button', async () => {
     const user = userEvent.setup();
 
-    render(<App />, { wrapper: OrderProvider });
+    renderApp();
 
     await user.click(
       screen.getByRole('button', {
@@ -226,7 +239,7 @@ describe('App', () => {
   it('decreases the quantity using the decrease button', async () => {
     const user = userEvent.setup();
 
-    render(<App />, { wrapper: OrderProvider });
+    renderApp();
 
     const pizza = screen.getByRole('button', {
       name: /Pizza a la Leña Chica/,
@@ -252,7 +265,7 @@ describe('App', () => {
   it('does not decrease the quantity below one unit', async () => {
     const user = userEvent.setup();
 
-    render(<App />, { wrapper: OrderProvider });
+    renderApp();
 
     await user.click(
       screen.getByRole('button', {
@@ -279,7 +292,7 @@ describe('App', () => {
   it('disables the increase button at ten units', async () => {
     const user = userEvent.setup();
 
-    render(<App />, { wrapper: OrderProvider });
+    renderApp();
 
     await user.click(
       screen.getByRole('button', {
@@ -309,7 +322,7 @@ describe('App', () => {
   it('updates totals when the product quantity changes', async () => {
     const user = userEvent.setup();
 
-    render(<App />, { wrapper: OrderProvider });
+    renderApp();
 
     await user.click(
       screen.getByRole('button', {
@@ -343,7 +356,7 @@ describe('App', () => {
   it('removes a product from the order', async () => {
     const user = userEvent.setup();
 
-    render(<App />, { wrapper: OrderProvider });
+    renderApp();
 
     await user.click(
       screen.getByRole('button', {
@@ -379,7 +392,7 @@ describe('App', () => {
   it('removes the entire line regardless of its quantity', async () => {
     const user = userEvent.setup();
 
-    render(<App />, { wrapper: OrderProvider });
+    renderApp();
 
     const pizza = screen.getByRole('button', {
       name: /Pizza a la Leña Chica/,
@@ -406,7 +419,7 @@ describe('App', () => {
   it('shows the empty order message after removing the last product', async () => {
     const user = userEvent.setup();
 
-    render(<App />, { wrapper: OrderProvider });
+    renderApp();
 
     await user.click(
       screen.getByRole('button', {
@@ -434,7 +447,7 @@ describe('App', () => {
   it('updates totals and product count after removing an item', async () => {
     const user = userEvent.setup();
 
-    render(<App />, { wrapper: OrderProvider });
+    renderApp();
 
     const pizza = screen.getByRole('button', {
       name: /Pizza a la Leña Chica/,
@@ -477,7 +490,7 @@ describe('App', () => {
   });
 
   it('shows no selected tip initially', () => {
-    render(<App />, { wrapper: OrderProvider });
+    renderApp();
 
     const tipForm = screen.getByRole('group', {
       name: 'Porcentaje de propina',
@@ -491,7 +504,7 @@ describe('App', () => {
   it('updates totals when selecting a tip percentage', async () => {
     const user = userEvent.setup();
 
-    render(<App />, { wrapper: OrderProvider });
+    renderApp();
 
     await user.click(
       screen.getByRole('button', {
@@ -513,7 +526,7 @@ describe('App', () => {
   it('replaces the previously selected tip percentage', async () => {
     const user = userEvent.setup();
 
-    render(<App />, { wrapper: OrderProvider });
+    renderApp();
 
     await user.click(screen.getByRole('button', { name: '10%' }));
 
@@ -539,7 +552,7 @@ describe('App', () => {
   it('recalculates the tip when increasing product quantities', async () => {
     const user = userEvent.setup();
 
-    render(<App />, { wrapper: OrderProvider });
+    renderApp();
 
     await user.click(
       screen.getByRole('button', {
@@ -570,7 +583,7 @@ describe('App', () => {
   it('recalculates the subtotal, tip and total after removing a product', async () => {
     const user = userEvent.setup();
 
-    render(<App />, { wrapper: OrderProvider });
+    renderApp();
 
     const pizza = screen.getByRole('button', {
       name: /Pizza a la Leña Chica/,
@@ -630,7 +643,7 @@ describe('App', () => {
   it('removes all products when clearing the order', async () => {
     const user = userEvent.setup();
 
-    render(<App />, { wrapper: OrderProvider });
+    renderApp();
 
     await user.click(
       screen.getByRole('button', {
@@ -664,7 +677,7 @@ describe('App', () => {
   it('resets the selected tip when clearing the order', async () => {
     const user = userEvent.setup();
 
-    render(<App />, { wrapper: OrderProvider });
+    renderApp();
 
     await user.click(
       screen.getByRole('button', {
@@ -688,7 +701,7 @@ describe('App', () => {
   it('resets totals and disables action buttons when clearing the order', async () => {
     const user = userEvent.setup();
 
-    render(<App />, { wrapper: OrderProvider });
+    renderApp();
 
     await user.click(
       screen.getByRole('button', {
@@ -714,7 +727,7 @@ describe('App', () => {
   it('shows an accessible payment confirmation with the paid amount', async () => {
     const user = userEvent.setup();
 
-    render(<App />, { wrapper: OrderProvider });
+    renderApp();
 
     const pizza = screen.getByRole('button', {
       name: /Pizza a la Leña Chica/,
@@ -751,7 +764,7 @@ describe('App', () => {
   it('clears all products after paying', async () => {
     const user = userEvent.setup();
 
-    render(<App />, { wrapper: OrderProvider });
+    renderApp();
 
     await user.click(
       screen.getByRole('button', {
@@ -775,7 +788,7 @@ describe('App', () => {
   it('resets the selected tip after paying', async () => {
     const user = userEvent.setup();
 
-    render(<App />, { wrapper: OrderProvider });
+    renderApp();
 
     await user.click(
       screen.getByRole('button', {
@@ -799,7 +812,7 @@ describe('App', () => {
   it('resets totals and disables action buttons after paying', async () => {
     const user = userEvent.setup();
 
-    render(<App />, { wrapper: OrderProvider });
+    renderApp();
 
     await user.click(
       screen.getByRole('button', {
@@ -825,7 +838,7 @@ describe('App', () => {
   it('does not show a payment confirmation when the order is empty', async () => {
     const user = userEvent.setup();
 
-    render(<App />, { wrapper: OrderProvider });
+    renderApp();
 
     await user.click(screen.getByRole('button', { name: 'Pagar' }));
 
@@ -835,7 +848,7 @@ describe('App', () => {
   it('clears the payment confirmation when starting a new order', async () => {
     const user = userEvent.setup();
 
-    render(<App />, { wrapper: OrderProvider });
+    renderApp();
 
     const menu = screen.getByRole('region', {
       name: 'Menú',
