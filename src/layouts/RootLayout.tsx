@@ -1,11 +1,14 @@
-import { Outlet } from 'react-router-dom';
-import { Header } from '../components';
+import { Outlet, useNavigation } from 'react-router-dom';
+import { Header, Loading } from '../components';
 
 export function RootLayout() {
+  const navigation = useNavigation();
+
   return (
     <>
       <Header />
-      <Outlet />
+
+      {navigation.state === 'loading' ? <Loading /> : <Outlet />}
     </>
   );
 }

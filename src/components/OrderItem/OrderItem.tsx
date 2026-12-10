@@ -1,6 +1,6 @@
 import { MAX_ITEMS, MIN_ITEMS } from '../../constants';
 import type { OrderItem as OrderItemType } from '../../types';
-import { formatCurrency } from '../../utils';
+import { formatCurrency, getProductImage } from '../../utils';
 
 type OrderItemProps = {
   item: OrderItemType;
@@ -18,7 +18,7 @@ export function OrderItem({
   return (
     <article className="border-sand bg-ivory flex items-start gap-3 rounded-lg border p-3">
       <img
-        src={`${import.meta.env.BASE_URL}img/${item.image}.jpg`}
+        src={getProductImage(item.image)}
         alt=""
         className="size-20 shrink-0 rounded-md object-cover"
       />

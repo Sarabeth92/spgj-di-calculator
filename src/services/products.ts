@@ -1,6 +1,18 @@
 import { supabase } from '../lib';
 import type { MenuItem } from '../types';
 
+function mapProduct(product: MenuItem): MenuItem {
+  const { data } = supabase.storage
+    .from('products')
+    .getPublicUrl(`${product.image}.jpg`);
+
+  return {
+    ...product,
+    price: Number(product.price),
+    image: data.publicUrl,
+  };
+}
+
 export async function getProducts(): Promise<MenuItem[]> {
   const { data, error } = await supabase
     .from('products')
@@ -11,7 +23,7 @@ export async function getProducts(): Promise<MenuItem[]> {
     throw new Error(error.message);
   }
 
-  return data ?? [];
+  return (data ?? []).map(mapProduct);
 }
 
 export async function getProduct(id: number): Promise<MenuItem | null> {
@@ -25,5 +37,5 @@ export async function getProduct(id: number): Promise<MenuItem | null> {
     throw new Error(error.message);
   }
 
-  return data;
+  return data ? mapProduct(data) : null;
 }

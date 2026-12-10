@@ -1,14 +1,12 @@
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLoaderData } from 'react-router-dom';
 import { useOrderContext } from '../context';
-import { menuItems } from '../data/db';
-import { formatCurrency } from '../utils';
+import type { productLoader } from '../loaders';
+import { formatCurrency, getProductImage } from '../utils';
 import { NotFound } from './NotFound';
 
 export function ProductDetail() {
-  const { id } = useParams();
+  const product = useLoaderData<typeof productLoader>();
   const { addItem, totalItems } = useOrderContext();
-
-  const product = menuItems.find((item) => item.id === Number(id));
 
   if (!product) {
     return <NotFound />;
@@ -25,7 +23,7 @@ export function ProductDetail() {
 
       <article className="border-sand bg-ivory grid overflow-hidden rounded-xl border shadow-sm md:grid-cols-2">
         <img
-          src={`${import.meta.env.BASE_URL}img/${product.image}.jpg`}
+          src={getProductImage(product.image)}
           alt={product.name}
           className="aspect-4/3 h-full w-full object-cover"
         />
