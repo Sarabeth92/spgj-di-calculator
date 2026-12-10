@@ -91,7 +91,17 @@ El hook personalizado `useOrder` centraliza el estado del pedido,
 las operaciones sobre los productos, la selección de propina,
 los cálculos derivados y la persistencia.
 
-Los componentes reciben datos y funciones mediante props.
+Context API permite compartir el estado del pedido mediante:
+
+- `OrderContext`: define el contexto compartido.
+- `OrderProvider`: proporciona el estado y las operaciones.
+- `useOrderContext`: permite consumir el contexto.
+
+Los componentes Menu y OrderPanel consumen el contexto,
+mientras que los componentes visuales reciben datos y funciones
+mediante props.
+
+App se encarga exclusivamente de componer la interfaz.
 
 Los importes se calculan a partir del estado existente, evitando
 almacenar información redundante.
@@ -186,6 +196,7 @@ npm run preview
 | v0.5.0  | Custom order hook         |
 | v0.6.0  | Order persistence         |
 | v0.7.0  | Quality and accessibility |
+| v0.8.0  | Context API               |
 
 ## Autoría
 
