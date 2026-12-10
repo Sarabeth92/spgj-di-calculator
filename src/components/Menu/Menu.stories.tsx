@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router-dom';
 import preview from '../../../.storybook/preview';
 import { OrderProvider } from '../../context';
 import { Menu } from './Menu';
@@ -9,7 +10,9 @@ const meta = preview.meta({
   decorators: [
     (Story) => (
       <OrderProvider>
-        <Story />
+        <MemoryRouter>
+          <Story />
+        </MemoryRouter>
       </OrderProvider>
     ),
   ],

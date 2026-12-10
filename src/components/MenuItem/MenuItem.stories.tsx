@@ -1,6 +1,7 @@
 import { fn } from 'storybook/test';
 import preview from '../../../.storybook/preview';
 import { MenuItem } from './MenuItem';
+import { MemoryRouter } from 'react-router-dom';
 
 const meta = preview.meta({
   title: 'Components/MenuItem',
@@ -11,9 +12,9 @@ const meta = preview.meta({
   },
   decorators: [
     (Story) => (
-      <div className="w-56">
+      <MemoryRouter>
         <Story />
-      </div>
+      </MemoryRouter>
     ),
   ],
 });

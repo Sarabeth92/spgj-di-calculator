@@ -1,23 +1,19 @@
-import { render, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { OrderProvider } from '../../context';
 import { ORDER_STORAGE_KEY } from '../../constants';
+import { renderWithProviders } from '../../test';
 import { Menu } from './Menu';
 
 describe('Menu', () => {
   it('shows the menu title', () => {
-    render(<Menu />, {
-      wrapper: OrderProvider,
-    });
+    renderWithProviders(<Menu />);
 
     expect(screen.getByRole('heading', { name: 'Menú' })).toBeInTheDocument();
   });
 
   it('shows all twelve menu products', () => {
-    render(<Menu />, {
-      wrapper: OrderProvider,
-    });
+    renderWithProviders(<Menu />);
 
     const menu = screen.getByRole('region', {
       name: 'Menú',
@@ -26,12 +22,20 @@ describe('Menu', () => {
     expect(within(menu).getAllByRole('button')).toHaveLength(12);
   });
 
+  it('shows twelve product detail links', () => {
+    renderWithProviders(<Menu />);
+
+    const menu = screen.getByRole('region', {
+      name: 'Menú',
+    });
+
+    expect(within(menu).getAllByRole('link')).toHaveLength(12);
+  });
+
   it('adds a product to the shared order', async () => {
     const user = userEvent.setup();
 
-    render(<Menu />, {
-      wrapper: OrderProvider,
-    });
+    renderWithProviders(<Menu />);
 
     await user.click(
       screen.getByRole('button', {
