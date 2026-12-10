@@ -880,4 +880,69 @@ describe('App', () => {
 
     expect(screen.getByText('1 producto')).toBeInTheDocument();
   });
+
+  it('calculates the total using a custom tip', async () => {
+    const user = userEvent.setup();
+
+    await renderApp();
+
+    await user.click(
+      screen.getByRole('button', {
+        name: /Rib Eye 800g/,
+      }),
+    );
+
+    await user.type(
+      screen.getByRole('spinbutton', {
+        name: 'Propina personalizada (%)',
+      }),
+      '25',
+    );
+
+    expect(screen.getByText('125,00 €')).toBeInTheDocument();
+  });
+
+  it('clears an invalid custom tip when emptying the order', async () => {
+    const user = userEvent.setup();
+
+    await renderApp();
+
+    await user.click(
+      screen.getByRole('button', {
+        name: /Rib Eye 800g/,
+      }),
+    );
+
+    await user.type(screen.getByRole('spinbutton'), '150');
+
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole('button', {
+        name: 'Vaciar orden',
+      }),
+    );
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+    expect(screen.getByRole('spinbutton')).toHaveValue(null);
+  });
+
+  it('resets the custom tip after payment', async () => {
+    const user = userEvent.setup();
+
+    await renderApp();
+
+    await user.click(
+      screen.getByRole('button', {
+        name: /Rib Eye 800g/,
+      }),
+    );
+
+    await user.type(screen.getByRole('spinbutton'), '25');
+
+    await user.click(screen.getByRole('button', { name: 'Pagar' }));
+
+    expect(screen.getByRole('spinbutton')).toHaveValue(null);
+  });
 });

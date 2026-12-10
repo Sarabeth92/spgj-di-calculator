@@ -1,7 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { TIP_OPTIONS } from '../../constants';
 import { TipPercentageForm } from './TipPercentageForm';
 
 describe('TipPercentageForm', () => {
@@ -13,76 +12,138 @@ describe('TipPercentageForm', () => {
     ).toBeInTheDocument();
   });
 
-  it('shows all available tip percentages', () => {
+  it('shows the three predefined tip options', () => {
     render(<TipPercentageForm tip={0} onSetTip={vi.fn()} />);
 
-    TIP_OPTIONS.forEach((percentage) => {
-      expect(
-        screen.getByRole('button', {
-          name: `${percentage}%`,
-        }),
-      ).toBeInTheDocument();
+    expect(screen.getAllByRole('button')).toHaveLength(3);
+  });
+
+  it('does not select any option initially', () => {
+    render(<TipPercentageForm tip={0} onSetTip={vi.fn()} />);
+
+    screen.getAllByRole('button').forEach((button) => {
+      expect(button).toHaveAttribute('aria-pressed', 'false');
     });
   });
 
-  it('shows no selected percentage initially', () => {
-    render(<TipPercentageForm tip={0} onSetTip={vi.fn()} />);
+  it.each([10, 20, 50])(
+    'calls onSetTip with %s percent',
+    async (percentage) => {
+      const user = userEvent.setup();
+      const onSetTip = vi.fn();
 
-    expect(screen.getAllByRole('button', { pressed: false })).toHaveLength(
-      TIP_OPTIONS.length,
+      render(<TipPercentageForm tip={0} onSetTip={onSetTip} />);
+
+      await user.click(
+        screen.getByRole('button', {
+          name: `${percentage}%`,
+        }),
+      );
+
+      expect(onSetTip).toHaveBeenCalledWith(percentage);
+    },
+  );
+
+  it('marks the selected tip option', () => {
+    render(<TipPercentageForm tip={20} onSetTip={vi.fn()} />);
+
+    expect(screen.getByRole('button', { name: '20%' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
     );
   });
 
-  it('marks the selected percentage as pressed', () => {
-    render(<TipPercentageForm tip={20} onSetTip={vi.fn()} />);
-
-    expect(
-      screen.getByRole('button', {
-        name: '20%',
-        pressed: true,
-      }),
-    ).toBeInTheDocument();
-  });
-
-  it('shows only one selected percentage', () => {
+  it('selects only one predefined option', () => {
     render(<TipPercentageForm tip={50} onSetTip={vi.fn()} />);
 
     expect(screen.getAllByRole('button', { pressed: true })).toHaveLength(1);
   });
 
-  it('calls onSetTip with ten percent', async () => {
-    const user = userEvent.setup();
-    const onSetTip = vi.fn();
+  it('shows the custom tip input', () => {
+    render(<TipPercentageForm tip={0} onSetTip={vi.fn()} />);
 
-    render(<TipPercentageForm tip={0} onSetTip={onSetTip} />);
-
-    await user.click(screen.getByRole('button', { name: '10%' }));
-
-    expect(onSetTip).toHaveBeenCalledTimes(1);
-    expect(onSetTip).toHaveBeenCalledWith(10);
+    expect(
+      screen.getByRole('spinbutton', {
+        name: 'Propina personalizada (%)',
+      }),
+    ).toBeInTheDocument();
   });
 
-  it('calls onSetTip with twenty percent', async () => {
+  it('accepts a custom tip percentage', async () => {
     const user = userEvent.setup();
     const onSetTip = vi.fn();
 
     render(<TipPercentageForm tip={0} onSetTip={onSetTip} />);
+
+    await user.type(screen.getByRole('spinbutton'), '25');
+
+    expect(onSetTip).toHaveBeenLastCalledWith(25);
+  });
+
+  it('shows an accessible error for an invalid tip', async () => {
+    const user = userEvent.setup();
+
+    render(<TipPercentageForm tip={0} onSetTip={vi.fn()} />);
+
+    const input = screen.getByRole('spinbutton');
+
+    await user.type(input, '150');
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Introduce un porcentaje entre 0 y 100.',
+    );
+
+    expect(input).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  it('does not apply an invalid tip percentage', async () => {
+    const user = userEvent.setup();
+    const onSetTip = vi.fn();
+
+    render(<TipPercentageForm tip={0} onSetTip={onSetTip} />);
+
+    await user.type(screen.getByRole('spinbutton'), '150');
+
+    expect(onSetTip).not.toHaveBeenCalledWith(150);
+  });
+
+  it('shows a restored custom tip', () => {
+    render(<TipPercentageForm tip={17.5} onSetTip={vi.fn()} />);
+
+    expect(screen.getByRole('spinbutton')).toHaveValue(17.5);
+  });
+
+  it('clears the custom input when selecting a preset', async () => {
+    const user = userEvent.setup();
+    const onSetTip = vi.fn();
+
+    render(<TipPercentageForm tip={25} onSetTip={onSetTip} />);
 
     await user.click(screen.getByRole('button', { name: '20%' }));
 
-    expect(onSetTip).toHaveBeenCalledTimes(1);
-    expect(onSetTip).toHaveBeenCalledWith(20);
+    expect(screen.getByRole('spinbutton')).toHaveValue(null);
+
+    expect(onSetTip).toHaveBeenLastCalledWith(20);
   });
 
-  it('calls onSetTip with fifty percent', async () => {
+  it('keeps a manually entered predefined percentage', async () => {
+    const user = userEvent.setup();
+
+    render(<TipPercentageForm tip={0} onSetTip={vi.fn()} />);
+
+    await user.type(screen.getByRole('spinbutton'), '20');
+
+    expect(screen.getByRole('spinbutton')).toHaveValue(20);
+  });
+
+  it('resets the tip when clearing the custom input', async () => {
     const user = userEvent.setup();
     const onSetTip = vi.fn();
 
-    render(<TipPercentageForm tip={0} onSetTip={onSetTip} />);
+    render(<TipPercentageForm tip={25} onSetTip={onSetTip} />);
 
-    await user.click(screen.getByRole('button', { name: '50%' }));
+    await user.clear(screen.getByRole('spinbutton'));
 
-    expect(onSetTip).toHaveBeenCalledTimes(1);
-    expect(onSetTip).toHaveBeenCalledWith(50);
+    expect(onSetTip).toHaveBeenLastCalledWith(0);
   });
 });
