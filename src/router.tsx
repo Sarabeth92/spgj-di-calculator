@@ -1,9 +1,10 @@
 import { createBrowserRouter, type RouteObject } from 'react-router-dom';
 import App from './App';
+import { createProductAction } from './actions';
 import { Loading } from './components';
 import { RootLayout } from './layouts';
 import { productLoader, productsLoader } from './loaders';
-import { NotFound, ProductDetail, RouteError } from './pages';
+import { NewProductPage, NotFound, ProductDetail, RouteError } from './pages';
 
 export const routes: RouteObject[] = [
   {
@@ -16,6 +17,11 @@ export const routes: RouteObject[] = [
         index: true,
         loader: productsLoader,
         element: <App />,
+      },
+      {
+        path: 'products/new',
+        action: createProductAction,
+        element: <NewProductPage />,
       },
       {
         path: 'products/:id',

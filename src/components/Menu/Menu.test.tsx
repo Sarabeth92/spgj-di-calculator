@@ -26,11 +26,21 @@ describe('Menu', () => {
   it('shows twelve product detail links', () => {
     renderWithProviders(<Menu products={menuItems} />);
 
-    const menu = screen.getByRole('region', {
-      name: 'Menú',
-    });
+    expect(
+      screen.getAllByRole('link', {
+        name: /Ver detalle de/,
+      }),
+    ).toHaveLength(12);
+  });
 
-    expect(within(menu).getAllByRole('link')).toHaveLength(12);
+  it('shows a link to create a new product', () => {
+    renderWithProviders(<Menu products={menuItems} />);
+
+    expect(
+      screen.getByRole('link', {
+        name: /Nuevo producto/,
+      }),
+    ).toHaveAttribute('href', '/products/new');
   });
 
   it('adds a product to the shared order', async () => {

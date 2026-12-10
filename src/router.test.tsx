@@ -181,4 +181,50 @@ describe('Router', () => {
       }),
     ).toBeInTheDocument();
   });
+
+  it('shows the new product page', async () => {
+    renderRoute('/products/new');
+
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Nuevo producto',
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it('navigates from the menu to the new product form', async () => {
+    const user = userEvent.setup();
+
+    renderRoute();
+
+    await user.click(
+      await screen.findByRole('link', {
+        name: /Nuevo producto/,
+      }),
+    );
+
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Nuevo producto',
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it('returns to the menu when cancelling product creation', async () => {
+    const user = userEvent.setup();
+
+    renderRoute('/products/new');
+
+    await user.click(
+      await screen.findByRole('link', {
+        name: 'Cancelar',
+      }),
+    );
+
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Menú',
+      }),
+    ).toBeInTheDocument();
+  });
 });

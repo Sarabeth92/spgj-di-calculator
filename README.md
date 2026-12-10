@@ -235,6 +235,30 @@ OrderProvider mantiene el estado del pedido durante la navegación.
 
 RouteError gestiona los errores de navegación y carga.
 
+## Alta de productos
+
+La aplicación permite añadir nuevos productos al catálogo
+mediante un formulario accesible.
+
+El formulario valida:
+
+- Nombre obligatorio.
+- Precio numérico superior a cero.
+- Imagen obligatoria.
+- Formatos JPG, PNG y WebP.
+- Tamaño máximo de 5 MB.
+
+React Router utiliza una action para procesar el formulario.
+
+Las imágenes se suben a Supabase Storage y los datos
+del producto se almacenan en PostgreSQL.
+
+Tras guardar correctamente, la aplicación redirige al menú.
+
+La configuración académica permite inserciones anónimas.
+En producción estas operaciones deberían restringirse
+a administradores autenticados.
+
 ## Versiones
 
 | Versión | Descripción               |
@@ -249,6 +273,7 @@ RouteError gestiona los errores de navegación y carga.
 | v0.8.0  | Context API               |
 | v0.9.0  | React Router              |
 | v0.10.0 | Supabase integration      |
+| v0.11.0 | Product creation          |
 
 ## Autoría
 
