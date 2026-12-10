@@ -1,1 +1,2 @@
-export { formatCurrency } from './formatCurrency';
+export * from './formatCurrency';
+export * from './getProductImage';

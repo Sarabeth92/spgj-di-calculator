@@ -1,9 +1,11 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { OrderProvider } from './context';
 import { routes } from './router';
+
+vi.mock('./services', () => import('./test/mocks/products'));
 
 function renderRoute(path = '/') {
   const router = createMemoryRouter(routes, {
@@ -18,19 +20,21 @@ function renderRoute(path = '/') {
 }
 
 describe('Router', () => {
-  it('shows the calculator on the home route', () => {
+  it('shows the calculator on the home route', async () => {
     renderRoute();
 
-    expect(screen.getByRole('heading', { name: 'Menú' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Menú' }),
+    ).toBeInTheDocument();
 
     expect(screen.getByRole('heading', { name: 'Orden' })).toBeInTheDocument();
   });
 
-  it('shows a product detail from its URL', () => {
+  it('shows a product detail from its URL', async () => {
     renderRoute('/products/1');
 
     expect(
-      screen.getByRole('heading', {
+      await screen.findByRole('heading', {
         name: 'Pizza a la Leña Chica',
       }),
     ).toBeInTheDocument();
@@ -44,7 +48,7 @@ describe('Router', () => {
     renderRoute();
 
     await user.click(
-      screen.getByRole('link', {
+      await screen.findByRole('link', {
         name: 'Ver detalle de Rib Eye 800g',
       }),
     );
@@ -62,7 +66,7 @@ describe('Router', () => {
     renderRoute('/products/1');
 
     await user.click(
-      screen.getByRole('link', {
+      await screen.findByRole('link', {
         name: /Volver al menú/,
       }),
     );
@@ -80,7 +84,7 @@ describe('Router', () => {
     renderRoute('/products/1');
 
     await user.click(
-      screen.getByRole('button', {
+      await screen.findByRole('button', {
         name: 'Añadir al pedido',
       }),
     );
@@ -93,7 +97,7 @@ describe('Router', () => {
 
     renderRoute();
 
-    const menu = screen.getByRole('region', {
+    const menu = await screen.findByRole('region', {
       name: 'Menú',
     });
 
@@ -130,21 +134,21 @@ describe('Router', () => {
     expect(within(order).getAllByRole('article')).toHaveLength(2);
   });
 
-  it('shows a 404 for an unknown product', () => {
+  it('shows a 404 for an unknown product', async () => {
     renderRoute('/products/999');
 
     expect(
-      screen.getByRole('heading', {
+      await screen.findByRole('heading', {
         name: 'Página no encontrada',
       }),
     ).toBeInTheDocument();
   });
 
-  it('shows a 404 for an unknown route', () => {
+  it('shows a 404 for an unknown route', async () => {
     renderRoute('/unknown');
 
     expect(
-      screen.getByRole('heading', {
+      await screen.findByRole('heading', {
         name: 'Página no encontrada',
       }),
     ).toBeInTheDocument();
@@ -156,7 +160,7 @@ describe('Router', () => {
     renderRoute('/unknown');
 
     await user.click(
-      screen.getByRole('link', {
+      await screen.findByRole('link', {
         name: 'Volver al menú',
       }),
     );
@@ -168,11 +172,11 @@ describe('Router', () => {
     ).toBeInTheDocument();
   });
 
-  it('keeps the shared header on the product page', () => {
+  it('keeps the shared header on the product page', async () => {
     renderRoute('/products/1');
 
     expect(
-      screen.getByRole('heading', {
+      await screen.findByRole('heading', {
         name: 'Calculadora de propinas',
       }),
     ).toBeInTheDocument();

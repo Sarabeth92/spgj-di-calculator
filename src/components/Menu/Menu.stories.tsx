@@ -1,6 +1,7 @@
 import { MemoryRouter } from 'react-router-dom';
 import preview from '../../../.storybook/preview';
 import { OrderProvider } from '../../context';
+import { menuItems } from '../../data/db';
 import { Menu } from './Menu';
 
 const meta = preview.meta({
@@ -18,4 +19,14 @@ const meta = preview.meta({
   ],
 });
 
-export const Default = meta.story({});
+export const Default = meta.story({
+  args: {
+    products: menuItems,
+  },
+});
+
+export const Empty = meta.story({
+  args: {
+    products: [],
+  },
+});

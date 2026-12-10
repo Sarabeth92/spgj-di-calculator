@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import type { MenuItem as MenuItemType } from '../../types';
-import { formatCurrency } from '../../utils';
+import { formatCurrency, getProductImage } from '../../utils';
 
 type MenuItemProps = {
   item: MenuItemType;
@@ -16,7 +16,7 @@ export function MenuItem({ item, onAddItem }: MenuItemProps) {
         className="hover:bg-sand focus-visible:outline-forest flex w-full flex-1 cursor-pointer flex-col text-left focus-visible:outline-2 focus-visible:-outline-offset-2"
       >
         <img
-          src={`${import.meta.env.BASE_URL}img/${item.image}.jpg`}
+          src={getProductImage(item.image)}
           alt=""
           className="aspect-4/3 w-full object-cover"
         />

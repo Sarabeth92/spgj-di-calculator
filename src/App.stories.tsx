@@ -1,6 +1,8 @@
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import preview from '../.storybook/preview';
+import { Loading } from './components';
 import { OrderProvider } from './context';
+import { menuItems } from './data/db';
 import { RootLayout } from './layouts';
 import App from './App';
 
@@ -9,17 +11,28 @@ const meta = preview.meta({
   component: App,
   tags: ['autodocs'],
   decorators: [
-    (Story) => (
-      <OrderProvider>
-        <MemoryRouter>
-          <Routes>
-            <Route element={<RootLayout />}>
-              <Route index element={<Story />} />
-            </Route>
-          </Routes>
-        </MemoryRouter>
-      </OrderProvider>
-    ),
+    (Story) => {
+      const router = createMemoryRouter([
+        {
+          path: '/',
+          element: <RootLayout />,
+          hydrateFallbackElement: <Loading />,
+          children: [
+            {
+              index: true,
+              loader: () => menuItems,
+              element: <Story />,
+            },
+          ],
+        },
+      ]);
+
+      return (
+        <OrderProvider>
+          <RouterProvider router={router} />
+        </OrderProvider>
+      );
+    },
   ],
 });
 

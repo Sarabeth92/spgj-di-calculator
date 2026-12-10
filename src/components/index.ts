@@ -1,4 +1,5 @@
 export * from './Header';
+export * from './Loading';
 export * from './Menu';
 export * from './MenuItem';
 export * from './OrderContents';
