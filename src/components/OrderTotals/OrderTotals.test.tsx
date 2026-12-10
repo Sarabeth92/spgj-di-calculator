@@ -5,6 +5,8 @@ import { OrderTotals } from './OrderTotals';
 
 const emptyTotals = {
   subtotal: 0,
+  taxableBase: 0,
+  taxAmount: 0,
   tipAmount: 0,
   total: 0,
   isEmpty: true,
@@ -12,6 +14,8 @@ const emptyTotals = {
 
 const totalsWithTip = {
   subtotal: 200,
+  taxableBase: 180,
+  taxAmount: 20,
   tipAmount: 40,
   total: 240,
   isEmpty: false,
@@ -19,6 +23,8 @@ const totalsWithTip = {
 
 const totalsWithoutTip = {
   subtotal: 200,
+  taxableBase: 180,
+  taxAmount: 20,
   tipAmount: 0,
   total: 200,
   isEmpty: false,

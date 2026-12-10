@@ -11,6 +11,7 @@ export function OrderPanel() {
     paymentMessage,
     totalItems,
     subtotal,
+    taxAmount,
     tipAmount,
     total,
     isEmpty,
@@ -36,6 +37,8 @@ export function OrderPanel() {
 
       <OrderTotals
         subtotal={subtotal}
+        taxableBase={subtotal / (1 + 0.1)}
+        taxAmount={taxAmount}
         tipAmount={tipAmount}
         total={total}
         isEmpty={isEmpty}

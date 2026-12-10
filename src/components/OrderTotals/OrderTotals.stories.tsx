@@ -22,6 +22,8 @@ const meta = preview.meta({
 export const Empty = meta.story({
   args: {
     subtotal: 0,
+    taxableBase: 0,
+    taxAmount: 0,
     tipAmount: 0,
     total: 0,
     isEmpty: true,
@@ -31,6 +33,8 @@ export const Empty = meta.story({
 export const WithoutTip = meta.story({
   args: {
     subtotal: 200,
+    taxableBase: 180,
+    taxAmount: 20,
     tipAmount: 0,
     total: 200,
     isEmpty: false,
@@ -40,6 +44,8 @@ export const WithoutTip = meta.story({
 export const WithTip = meta.story({
   args: {
     subtotal: 200,
+    taxableBase: 180,
+    taxAmount: 20,
     tipAmount: 40,
     total: 240,
     isEmpty: false,
