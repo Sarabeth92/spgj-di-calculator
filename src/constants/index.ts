@@ -3,6 +3,9 @@ export const MAX_ITEMS = 10;
 
 export const TIP_OPTIONS = [10, 20, 50] as const;
 
+export const MIN_TIP = 0;
+export const MAX_TIP = 100;
+
 export const ORDER_STORAGE_KEY = 'calculator-order';
 
 export const MAX_IMAGE_SIZE = 5 * 1024 * 1024;

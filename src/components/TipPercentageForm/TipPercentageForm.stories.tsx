@@ -1,4 +1,4 @@
-import { fn } from 'storybook/test';
+import { useState } from 'react';
 import preview from '../../../.storybook/preview';
 import { TipPercentageForm } from './TipPercentageForm';
 
@@ -7,37 +7,26 @@ const meta = preview.meta({
   component: TipPercentageForm,
   tags: ['autodocs'],
   args: {
-    onSetTip: fn(),
-  },
-  decorators: [
-    (Story) => (
-      <div className="border-sand bg-ivory w-full max-w-md rounded-xl border p-4">
-        <Story />
-      </div>
-    ),
-  ],
-});
-
-export const Default = meta.story({
-  args: {
     tip: 0,
+    onSetTip: () => {},
+  },
+  render: function Render(args) {
+    const [tip, setTip] = useState(args.tip);
+
+    return <TipPercentageForm tip={tip} onSetTip={setTip} />;
   },
 });
 
-export const TenPercent = meta.story({
-  args: {
-    tip: 10,
-  },
-});
+export const Default = meta.story({});
 
-export const TwentyPercent = meta.story({
+export const Selected = meta.story({
   args: {
     tip: 20,
   },
 });
 
-export const FiftyPercent = meta.story({
+export const CustomTip = meta.story({
   args: {
-    tip: 50,
+    tip: 17.5,
   },
 });

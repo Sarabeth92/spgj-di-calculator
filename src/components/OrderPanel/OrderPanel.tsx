@@ -7,6 +7,7 @@ export function OrderPanel() {
   const {
     order,
     tip,
+    tipResetKey,
     paymentMessage,
     totalItems,
     subtotal,
@@ -31,7 +32,7 @@ export function OrderPanel() {
         onRemoveItem={removeItem}
       />
 
-      <TipPercentageForm tip={tip} onSetTip={setTip} />
+      <TipPercentageForm key={tipResetKey} tip={tip} onSetTip={setTip} />
 
       <OrderTotals
         subtotal={subtotal}
@@ -42,13 +43,14 @@ export function OrderPanel() {
         onPayOrder={payOrder}
       />
 
-      <div role="status" aria-live="polite" aria-atomic="true">
-        {paymentMessage && (
-          <p className="bg-sage text-forest rounded-lg p-4 text-sm font-semibold">
-            {paymentMessage}
-          </p>
-        )}
-      </div>
+      <p
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className="text-forest text-sm font-semibold"
+      >
+        {paymentMessage}
+      </p>
     </div>
   );
 }

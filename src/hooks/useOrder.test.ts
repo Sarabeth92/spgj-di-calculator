@@ -496,4 +496,83 @@ describe('useOrder', () => {
     expect(result.current.order).toEqual([]);
     expect(result.current.tip).toBe(0);
   });
+
+  it('accepts a custom tip percentage', () => {
+    const { result } = renderHook(() => useOrder());
+
+    act(() => {
+      result.current.setTip(15);
+    });
+
+    expect(result.current.tip).toBe(15);
+  });
+
+  it('accepts a decimal tip percentage', () => {
+    const { result } = renderHook(() => useOrder());
+
+    act(() => {
+      result.current.setTip(12.5);
+    });
+
+    expect(result.current.tip).toBe(12.5);
+  });
+
+  it('rejects a negative tip percentage', () => {
+    const { result } = renderHook(() => useOrder());
+
+    act(() => {
+      result.current.setTip(20);
+      result.current.setTip(-5);
+    });
+
+    expect(result.current.tip).toBe(20);
+  });
+
+  it('rejects a tip greater than 100 percent', () => {
+    const { result } = renderHook(() => useOrder());
+
+    act(() => {
+      result.current.setTip(20);
+      result.current.setTip(150);
+    });
+
+    expect(result.current.tip).toBe(20);
+  });
+
+  it('persists a custom tip percentage', () => {
+    const { result, unmount } = renderHook(() => useOrder());
+
+    act(() => {
+      result.current.setTip(17.5);
+    });
+
+    unmount();
+
+    const { result: restored } = renderHook(() => useOrder());
+
+    expect(restored.current.tip).toBe(17.5);
+  });
+
+  it('resets the custom tip when clearing the order', () => {
+    const { result } = renderHook(() => useOrder());
+
+    act(() => {
+      result.current.setTip(25);
+      result.current.clearOrder();
+    });
+
+    expect(result.current.tip).toBe(0);
+  });
+
+  it('updates the tip reset key when clearing the order', () => {
+    const { result } = renderHook(() => useOrder());
+
+    const initialKey = result.current.tipResetKey;
+
+    act(() => {
+      result.current.clearOrder();
+    });
+
+    expect(result.current.tipResetKey).toBe(initialKey + 1);
+  });
 });

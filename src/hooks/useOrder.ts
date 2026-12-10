@@ -1,12 +1,7 @@
 import { useEffect, useState } from 'react';
-import {
-  MAX_ITEMS,
-  MIN_ITEMS,
-  ORDER_STORAGE_KEY,
-  TIP_OPTIONS,
-} from '../constants';
+import { MAX_ITEMS, MIN_ITEMS, ORDER_STORAGE_KEY } from '../constants';
 import type { MenuItem, OrderItem } from '../types';
-import { formatCurrency } from '../utils';
+import { formatCurrency, isValidTip } from '../utils';
 
 type StoredOrder = {
   order: OrderItem[];
@@ -59,8 +54,7 @@ function loadOrder(): StoredOrder {
     if (
       !Array.isArray(data.order) ||
       !data.order.every(isOrderItem) ||
-      typeof data.tip !== 'number' ||
-      (data.tip !== 0 && !TIP_OPTIONS.some((option) => option === data.tip))
+      !isValidTip(data.tip)
     ) {
       return emptyOrder;
     }
@@ -79,7 +73,7 @@ export function useOrder() {
 
   const [order, setOrder] = useState<OrderItem[]>(initialOrder.order);
 
-  const [tip, setTip] = useState<number>(initialOrder.tip);
+  const [tip, setTipValue] = useState<number>(initialOrder.tip);
 
   const [paymentMessage, setPaymentMessage] = useState<string>('');
 
@@ -101,6 +95,7 @@ export function useOrder() {
   const tipAmount = subtotal * (tip / 100);
   const total = subtotal + tipAmount;
   const isEmpty = order.length === 0;
+  const [tipResetKey, setTipResetKey] = useState(0);
 
   function addItem(item: MenuItem) {
     setPaymentMessage('');
@@ -149,14 +144,23 @@ export function useOrder() {
     setOrder((prevOrder) => prevOrder.filter((item) => item.id !== id));
   }
 
+  function setTip(value: number) {
+    if (isValidTip(value)) {
+      setTipValue(value);
+    }
+  }
+
   function clearOrder() {
     setOrder([]);
-    setTip(0);
+    setTipValue(0);
     setPaymentMessage('');
+    setTipResetKey((previous) => previous + 1);
   }
 
   function payOrder() {
-    if (isEmpty) return;
+    if (isEmpty) {
+      return;
+    }
 
     clearOrder();
 
@@ -168,6 +172,7 @@ export function useOrder() {
   return {
     order,
     tip,
+    tipResetKey,
     paymentMessage,
     totalItems,
     subtotal,
