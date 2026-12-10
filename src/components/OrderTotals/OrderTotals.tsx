@@ -2,6 +2,8 @@ import { formatCurrency } from '../../utils';
 
 type OrderTotalsProps = {
   subtotal: number;
+  taxableBase: number;
+  taxAmount: number;
   tipAmount: number;
   total: number;
   isEmpty: boolean;
@@ -11,6 +13,8 @@ type OrderTotalsProps = {
 
 export function OrderTotals({
   subtotal,
+  taxableBase,
+  taxAmount,
   tipAmount,
   total,
   isEmpty,
@@ -30,6 +34,16 @@ export function OrderTotals({
         <div className="flex items-center justify-between gap-2">
           <dt>Subtotal</dt>
           <dd className="font-semibold">{formatCurrency(subtotal)}</dd>
+        </div>
+
+        <div className="flex items-center justify-between gap-2">
+          <dt>Base imponible</dt>
+          <dd className="font-semibold">{formatCurrency(taxableBase)}</dd>
+        </div>
+
+        <div className="flex items-center justify-between gap-2">
+          <dt>IVA </dt>
+          <dd className="font-semibold">{formatCurrency(taxAmount)}</dd>
         </div>
 
         <div className="flex items-center justify-between gap-2">

@@ -725,7 +725,7 @@ describe('App', () => {
       name: 'Totales',
     });
 
-    expect(within(totals).getAllByText('0,00 €')).toHaveLength(3);
+    expect(within(totals).getAllByText('0,00 €')).toHaveLength(5);
 
     expect(screen.getByRole('button', { name: 'Vaciar orden' })).toBeDisabled();
 
@@ -836,7 +836,7 @@ describe('App', () => {
       name: 'Totales',
     });
 
-    expect(within(totals).getAllByText('0,00 €')).toHaveLength(3);
+    expect(within(totals).getAllByText('0,00 €')).toHaveLength(5);
 
     expect(screen.getByRole('button', { name: 'Vaciar orden' })).toBeDisabled();
 

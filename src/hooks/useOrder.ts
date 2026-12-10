@@ -1,5 +1,10 @@
 import { useEffect, useState } from 'react';
-import { MAX_ITEMS, MIN_ITEMS, ORDER_STORAGE_KEY } from '../constants';
+import {
+  MAX_ITEMS,
+  MIN_ITEMS,
+  ORDER_STORAGE_KEY,
+  TAX_RATE,
+} from '../constants';
 import type { MenuItem, OrderItem } from '../types';
 import { formatCurrency, isValidTip } from '../utils';
 
@@ -96,6 +101,8 @@ export function useOrder() {
   const total = subtotal + tipAmount;
   const isEmpty = order.length === 0;
   const [tipResetKey, setTipResetKey] = useState(0);
+  const taxableBase = subtotal / (1 + TAX_RATE);
+  const taxAmount = subtotal - taxableBase;
 
   function addItem(item: MenuItem) {
     setPaymentMessage('');
@@ -176,6 +183,8 @@ export function useOrder() {
     paymentMessage,
     totalItems,
     subtotal,
+    taxableBase,
+    taxAmount,
     tipAmount,
     total,
     isEmpty,

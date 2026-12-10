@@ -36,6 +36,8 @@ export function OrderPanel() {
 
       <OrderTotals
         subtotal={subtotal}
+        taxableBase={subtotal / (1 + 0.1)}
+        taxAmount={subtotal - subtotal / (1 + 0.1)}
         tipAmount={tipAmount}
         total={total}
         isEmpty={isEmpty}

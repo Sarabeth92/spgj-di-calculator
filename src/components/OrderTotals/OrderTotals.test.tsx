@@ -47,7 +47,7 @@ describe('OrderTotals', () => {
   it('shows zero amounts when the order is empty', () => {
     render(<OrderTotals {...emptyTotals} {...callbacks} />);
 
-    expect(screen.getAllByText('0,00 €')).toHaveLength(3);
+    expect(screen.getAllByText('0,00 €')).toHaveLength(5);
   });
 
   it('shows the subtotal', () => {
