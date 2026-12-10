@@ -6,4 +6,5 @@ export * from './OrderContents';
 export * from './OrderItem';
 export * from './OrderPanel';
 export * from './OrderTotals';
+export * from './ProductForm';
 export * from './TipPercentageForm';

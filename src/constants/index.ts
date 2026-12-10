@@ -4,3 +4,11 @@ export const MAX_ITEMS = 10;
 export const TIP_OPTIONS = [10, 20, 50] as const;
 
 export const ORDER_STORAGE_KEY = 'calculator-order';
+
+export const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+
+export const ALLOWED_IMAGE_TYPES = [
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+] as const;
