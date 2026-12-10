@@ -259,6 +259,18 @@ La configuración académica permite inserciones anónimas.
 En producción estas operaciones deberían restringirse
 a administradores autenticados.
 
+## Propina personalizada
+
+Además de los porcentajes predefinidos del 10 %, 20 %
+y 50 %, la aplicación permite introducir una propina
+personalizada entre 0 y 100 %, incluyendo decimales.
+
+El campo dispone de validación accesible y no aplica
+porcentajes inválidos al cálculo del pedido.
+
+La propina se conserva en localStorage y se restablece
+al vaciar o pagar el pedido.
+
 ## Versiones
 
 | Versión | Descripción               |
@@ -274,6 +286,7 @@ a administradores autenticados.
 | v0.9.0  | React Router              |
 | v0.10.0 | Supabase integration      |
 | v0.11.0 | Product creation          |
+| v0.12.0 | Custom tip percentage     |
 
 ## Autoría
 
