@@ -427,4 +427,73 @@ describe('useOrder', () => {
       tip: 0,
     });
   });
+
+  it('recovers from invalid JSON in localStorage', () => {
+    localStorage.setItem(ORDER_STORAGE_KEY, 'invalid-json');
+
+    const { result } = renderHook(() => useOrder());
+
+    expect(result.current.order).toEqual([]);
+    expect(result.current.tip).toBe(0);
+  });
+
+  it('recovers from an invalid stored order structure', () => {
+    localStorage.setItem(
+      ORDER_STORAGE_KEY,
+      JSON.stringify({
+        order: null,
+        tip: 20,
+      }),
+    );
+
+    const { result } = renderHook(() => useOrder());
+
+    expect(result.current.order).toEqual([]);
+    expect(result.current.tip).toBe(0);
+  });
+
+  it('rejects stored products with invalid quantities', () => {
+    localStorage.setItem(
+      ORDER_STORAGE_KEY,
+      JSON.stringify({
+        order: [{ ...pizza, quantity: MAX_ITEMS + 1 }],
+        tip: 20,
+      }),
+    );
+
+    const { result } = renderHook(() => useOrder());
+
+    expect(result.current.order).toEqual([]);
+    expect(result.current.tip).toBe(0);
+  });
+
+  it('rejects invalid stored tip percentages', () => {
+    localStorage.setItem(
+      ORDER_STORAGE_KEY,
+      JSON.stringify({
+        order: [{ ...pizza, quantity: 1 }],
+        tip: -20,
+      }),
+    );
+
+    const { result } = renderHook(() => useOrder());
+
+    expect(result.current.order).toEqual([]);
+    expect(result.current.tip).toBe(0);
+  });
+
+  it('rejects stored products with invalid prices', () => {
+    localStorage.setItem(
+      ORDER_STORAGE_KEY,
+      JSON.stringify({
+        order: [{ ...pizza, price: -30, quantity: 1 }],
+        tip: 0,
+      }),
+    );
+
+    const { result } = renderHook(() => useOrder());
+
+    expect(result.current.order).toEqual([]);
+    expect(result.current.tip).toBe(0);
+  });
 });
