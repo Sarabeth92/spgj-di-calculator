@@ -1,6 +1,8 @@
-export { Header } from './Header';
-export { MenuItem } from './MenuItem';
-export { OrderItem } from './OrderItem';
-export { OrderContents } from './OrderContents';
-export { TipPercentageForm } from './TipPercentageForm';
-export { OrderTotals } from './OrderTotals';
+export * from './Header';
+export * from './Menu';
+export * from './MenuItem';
+export * from './OrderContents';
+export * from './OrderItem';
+export * from './OrderPanel';
+export * from './OrderTotals';
+export * from './TipPercentageForm';
