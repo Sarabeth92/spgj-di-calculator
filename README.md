@@ -287,6 +287,41 @@ al vaciar o pagar el pedido.
 | v0.10.0 | Supabase integration      |
 | v0.11.0 | Product creation          |
 | v0.12.0 | Custom tip percentage     |
+| v1.0.0  | Stable release            |
+
+## Estado final del proyecto
+
+Versión estable: v1.0.0.
+
+### Requisitos obligatorios
+
+- Catálogo de productos.
+- Gestión de pedidos.
+- Control de cantidades.
+- Eliminación de productos.
+- Cálculo de subtotal, propina y total.
+- Vaciado del pedido.
+- Confirmación de pago.
+- Persistencia en localStorage.
+- Diseño responsive.
+- Accesibilidad.
+- Tests unitarios y de integración.
+- Documentación de componentes con Storybook.
+
+### Mejoras implementadas
+
+- M01: Context API.
+- M02: React Router.
+- M03: Integración con Supabase.
+- M04: Alta de productos con subida de imágenes.
+- M05: Propina personalizada.
+
+### Mejoras no implementadas
+
+- M06: Playwright y axe.
+- M07: TypeDoc.
+- M08: GitHub Actions.
+- M09: GitHub Pages.
 
 ## Autoría
 
