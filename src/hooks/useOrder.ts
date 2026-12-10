@@ -1,5 +1,10 @@
 import { useEffect, useState } from 'react';
-import { MAX_ITEMS, MIN_ITEMS, ORDER_STORAGE_KEY } from '../constants';
+import {
+  MAX_ITEMS,
+  MIN_ITEMS,
+  ORDER_STORAGE_KEY,
+  TIP_OPTIONS,
+} from '../constants';
 import type { MenuItem, OrderItem } from '../types';
 import { formatCurrency } from '../utils';
 
@@ -8,18 +13,65 @@ type StoredOrder = {
   tip: number;
 };
 
+function isOrderItem(value: unknown): value is OrderItem {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const item = value as Partial<OrderItem>;
+
+  return (
+    typeof item.id === 'number' &&
+    Number.isInteger(item.id) &&
+    typeof item.name === 'string' &&
+    typeof item.image === 'string' &&
+    typeof item.price === 'number' &&
+    Number.isFinite(item.price) &&
+    item.price >= 0 &&
+    typeof item.quantity === 'number' &&
+    Number.isInteger(item.quantity) &&
+    item.quantity >= MIN_ITEMS &&
+    item.quantity <= MAX_ITEMS
+  );
+}
+
 function loadOrder(): StoredOrder {
+  const emptyOrder: StoredOrder = {
+    order: [],
+    tip: 0,
+  };
+
   try {
     const storedOrder = localStorage.getItem(ORDER_STORAGE_KEY);
 
-    if (storedOrder) {
-      return JSON.parse(storedOrder) as StoredOrder;
+    if (!storedOrder) {
+      return emptyOrder;
     }
-  } catch {
-    return { order: [], tip: 0 };
-  }
 
-  return { order: [], tip: 0 };
+    const parsed: unknown = JSON.parse(storedOrder);
+
+    if (typeof parsed !== 'object' || parsed === null) {
+      return emptyOrder;
+    }
+
+    const data = parsed as Partial<StoredOrder>;
+
+    if (
+      !Array.isArray(data.order) ||
+      !data.order.every(isOrderItem) ||
+      typeof data.tip !== 'number' ||
+      (data.tip !== 0 && !TIP_OPTIONS.some((option) => option === data.tip))
+    ) {
+      return emptyOrder;
+    }
+
+    return {
+      order: data.order,
+      tip: data.tip,
+    };
+  } catch {
+    return emptyOrder;
+  }
 }
 
 export function useOrder() {
@@ -32,7 +84,11 @@ export function useOrder() {
   const [paymentMessage, setPaymentMessage] = useState<string>('');
 
   useEffect(() => {
-    localStorage.setItem(ORDER_STORAGE_KEY, JSON.stringify({ order, tip }));
+    try {
+      localStorage.setItem(ORDER_STORAGE_KEY, JSON.stringify({ order, tip }));
+    } catch {
+      // Keep the application working if storage is unavailable.
+    }
   }, [order, tip]);
 
   const totalItems = order.reduce((total, item) => total + item.quantity, 0);
