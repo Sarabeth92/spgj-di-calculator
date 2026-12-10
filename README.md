@@ -189,6 +189,7 @@ npm run preview
 
 ## Autoría
 
-Proyecto académico de Desarrollo de Interfaces.
-Sara Pérez García-Jove
+**Sara Pérez García-Jove**
+
+Proyecto académico de Desarrollo de Interfaces.  
 2.º de Desarrollo de Aplicaciones Multiplataforma.
