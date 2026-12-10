@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { MAX_ITEMS, MIN_ITEMS } from '../constants';
+import { MAX_ITEMS, MIN_ITEMS, ORDER_STORAGE_KEY } from '../constants';
 import type { MenuItem } from '../types';
 import { useOrder } from './useOrder';
 
@@ -316,5 +316,115 @@ describe('useOrder', () => {
 
     expect(result.current.paymentMessage).toBe('');
     expect(result.current.total).toBe(100);
+  });
+
+  it('stores the order in localStorage', () => {
+    const { result } = renderHook(() => useOrder());
+
+    act(() => {
+      result.current.addItem(pizza);
+    });
+
+    const storedOrder = JSON.parse(
+      localStorage.getItem(ORDER_STORAGE_KEY) ?? '{}',
+    );
+
+    expect(storedOrder.order).toEqual([{ ...pizza, quantity: 1 }]);
+  });
+
+  it('stores the selected tip in localStorage', () => {
+    const { result } = renderHook(() => useOrder());
+
+    act(() => {
+      result.current.setTip(20);
+    });
+
+    const storedOrder = JSON.parse(
+      localStorage.getItem(ORDER_STORAGE_KEY) ?? '{}',
+    );
+
+    expect(storedOrder.tip).toBe(20);
+  });
+
+  it('restores a previously stored order', () => {
+    localStorage.setItem(
+      ORDER_STORAGE_KEY,
+      JSON.stringify({
+        order: [{ ...pizza, quantity: 2 }],
+        tip: 20,
+      }),
+    );
+
+    const { result } = renderHook(() => useOrder());
+
+    expect(result.current.order).toEqual([{ ...pizza, quantity: 2 }]);
+
+    expect(result.current.tip).toBe(20);
+    expect(result.current.totalItems).toBe(2);
+    expect(result.current.subtotal).toBe(60);
+    expect(result.current.tipAmount).toBe(12);
+    expect(result.current.total).toBe(72);
+  });
+
+  it('preserves the order after remounting the hook', () => {
+    const { result, unmount } = renderHook(() => useOrder());
+
+    act(() => {
+      result.current.addItem(ribEye);
+      result.current.setTip(20);
+    });
+
+    unmount();
+
+    const { result: restoredResult } = renderHook(() => useOrder());
+
+    expect(restoredResult.current.order).toEqual([{ ...ribEye, quantity: 1 }]);
+
+    expect(restoredResult.current.tip).toBe(20);
+    expect(restoredResult.current.total).toBe(120);
+  });
+
+  it('stores an empty order after clearing it', () => {
+    const { result } = renderHook(() => useOrder());
+
+    act(() => {
+      result.current.addItem(pizza);
+      result.current.setTip(20);
+    });
+
+    act(() => {
+      result.current.clearOrder();
+    });
+
+    const storedOrder = JSON.parse(
+      localStorage.getItem(ORDER_STORAGE_KEY) ?? '{}',
+    );
+
+    expect(storedOrder).toEqual({
+      order: [],
+      tip: 0,
+    });
+  });
+
+  it('stores an empty order after paying', () => {
+    const { result } = renderHook(() => useOrder());
+
+    act(() => {
+      result.current.addItem(ribEye);
+      result.current.setTip(20);
+    });
+
+    act(() => {
+      result.current.payOrder();
+    });
+
+    const storedOrder = JSON.parse(
+      localStorage.getItem(ORDER_STORAGE_KEY) ?? '{}',
+    );
+
+    expect(storedOrder).toEqual({
+      order: [],
+      tip: 0,
+    });
   });
 });

@@ -1,12 +1,39 @@
-import { useState } from 'react';
-import { MAX_ITEMS, MIN_ITEMS } from '../constants';
+import { useEffect, useState } from 'react';
+import { MAX_ITEMS, MIN_ITEMS, ORDER_STORAGE_KEY } from '../constants';
 import type { MenuItem, OrderItem } from '../types';
 import { formatCurrency } from '../utils';
 
+type StoredOrder = {
+  order: OrderItem[];
+  tip: number;
+};
+
+function loadOrder(): StoredOrder {
+  try {
+    const storedOrder = localStorage.getItem(ORDER_STORAGE_KEY);
+
+    if (storedOrder) {
+      return JSON.parse(storedOrder) as StoredOrder;
+    }
+  } catch {
+    return { order: [], tip: 0 };
+  }
+
+  return { order: [], tip: 0 };
+}
+
 export function useOrder() {
-  const [order, setOrder] = useState<OrderItem[]>([]);
-  const [tip, setTip] = useState<number>(0);
+  const [initialOrder] = useState(loadOrder);
+
+  const [order, setOrder] = useState<OrderItem[]>(initialOrder.order);
+
+  const [tip, setTip] = useState<number>(initialOrder.tip);
+
   const [paymentMessage, setPaymentMessage] = useState<string>('');
+
+  useEffect(() => {
+    localStorage.setItem(ORDER_STORAGE_KEY, JSON.stringify({ order, tip }));
+  }, [order, tip]);
 
   const totalItems = order.reduce((total, item) => total + item.quantity, 0);
 
