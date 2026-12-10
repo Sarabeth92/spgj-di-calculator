@@ -13,6 +13,7 @@ Aplicación web de gestión de pedidos y cálculo de propinas desarrollada con R
 - Vitest
 - React Testing Library
 - Storybook
+- Supabase
 
 ## Instalación
 
@@ -185,6 +186,38 @@ Previsualizar la compilación:
 npm run preview
 ```
 
+## Base de datos
+
+La aplicación utiliza Supabase como base de datos PostgreSQL
+y servicio de almacenamiento de imágenes.
+
+### Configuración
+
+1. Crear un proyecto en Supabase.
+2. Ejecutar supabase/schema.sql.
+3. Ejecutar supabase/seed.sql.
+4. Subir las imágenes de public/img al bucket products.
+5. Copiar .env.example como .env.local.
+6. Configurar las variables de entorno.
+
+| Variable                      | Descripción               |
+| ----------------------------- | ------------------------- |
+| VITE_SUPABASE_URL             | URL del proyecto Supabase |
+| VITE_SUPABASE_PUBLISHABLE_KEY | Clave publicable          |
+
+La tabla products almacena los identificadores, nombres,
+precios e imágenes de los productos.
+
+Los servicios encapsulan las consultas a Supabase.
+
+React Router utiliza loaders para recuperar los productos
+antes de renderizar las páginas.
+
+Las imágenes se almacenan en Supabase Storage.
+
+Los tests utilizan mocks para evitar depender de la base
+de datos real.
+
 ## Navegación
 
 La aplicación utiliza React Router para gestionar la navegación
@@ -215,6 +248,7 @@ RouteError gestiona los errores de navegación y carga.
 | v0.7.0  | Quality and accessibility |
 | v0.8.0  | Context API               |
 | v0.9.0  | React Router              |
+| v0.10.0 | Supabase integration      |
 
 ## Autoría
 
